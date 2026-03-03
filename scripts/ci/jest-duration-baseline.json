@@ -1,0 +1,9 @@
+{
+  "multiplier": 2.0,
+  "graceSeconds": 1.5,
+  "tests": {
+    "tests/qualification-engine.test.js": 1.2,
+    "tests/scoring.test.js": 1.0,
+    "tests/whatsapp.test.js": 1.0
+  }
+}

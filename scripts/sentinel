@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SUBCOMMAND="${1:-help}"
+shift || true
+
+case "$SUBCOMMAND" in
+  gate)
+    ./scripts/ci/agent_full_gate.sh "$@"
+    ;;
+  ci:quality)
+    ./scripts/ci/agent_full_gate.sh --lane quality "$@"
+    ;;
+  ci:tests)
+    ./scripts/ci/agent_full_gate.sh --lane tests "$@"
+    ;;
+  ci:security)
+    ./scripts/ci/agent_full_gate.sh --lane security "$@"
+    ;;
+  release-gate)
+    ./scripts/sentinel gate
+    ;;
+  test-plan)
+    python3 scripts/ci/map_impacted_tests.py "$@"
+    ;;
+  doctor)
+    ./scripts/ci/doctor.sh
+    ;;
+  help|--help|-h)
+    cat <<'EOF'
+Usage: scripts/sentinel <command>
+
+Commands:
+  gate          Run full CI gate (quality, tests, security)
+  ci:quality    Run only quality lane
+  ci:tests      Run only tests lane
+  ci:security   Run only security lane
+  release-gate  Alias for full gate (used for release checklists)
+  test-plan     Print likely impacted tests from git diff
+  doctor        Print environment + runtime checks
+EOF
+    ;;
+  *)
+    echo "Unknown command: $SUBCOMMAND"
+    ./scripts/sentinel --help
+    exit 1
+    ;;
+esac

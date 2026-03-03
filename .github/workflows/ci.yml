@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+
+jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: |
+          ./scripts/ci/install_dependencies.sh
+      - name: Run quality lane
+        run: |
+          ./scripts/ci/agent_full_gate.sh --lane quality
+      - name: Upload quality artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-artifacts-${{ github.run_id }}
+          path: |
+            scripts/ci/migration-check.log
+            artifacts/
+          if-no-files-found: ignore
+
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: speed_to_lead_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+        ports:
+          - 5432:5432
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: |
+          ./scripts/ci/install_dependencies.sh
+      - name: Bootstrap runtime secrets
+        run: |
+          ./scripts/ci/bootstrap_ci_environment.sh
+      - name: Bootstrap database
+        run: |
+          ./scripts/ci/bootstrap_database.sh
+        env:
+          DATABASE_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/speed_to_lead_ci
+          CI_DB_NAME: speed_to_lead_ci_${{ github.run_id }}
+      - name: Targeted test plan (first pass)
+        id: test_plan
+        env:
+          TEST_PLAN_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || format('origin/{0}', github.event.repository.default_branch) }}
+        run: |
+          python3 scripts/ci/map_impacted_tests.py \
+            --base-ref "$TEST_PLAN_BASE_REF" \
+            --target-ref "${{ github.sha }}" \
+            --format text
+      - name: Run tests lane
+        run: |
+          ./scripts/ci/agent_full_gate.sh --lane tests
+        env:
+          REDIS_URL: redis://127.0.0.1:6379
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-artifacts-${{ github.run_id }}
+          path: |
+            coverage/
+            artifacts/
+            scripts/ci/
+          if-no-files-found: ignore
+
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: |
+          ./scripts/ci/install_dependencies.sh
+      - name: Security lane
+        run: |
+          ./scripts/ci/agent_full_gate.sh --lane security
+      - name: Upload security artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-artifacts-${{ github.run_id }}
+          path: |
+            artifacts/npm-audit.json
+            artifacts/npm-audit.log
+          if-no-files-found: ignore
