@@ -34,18 +34,7 @@ Guidelines:
 - Primary owning slice: M001/S02
 - Supporting slices: M001/S01, M001/S04
 - Validation: mapped
-- Notes: This does not require a new frontend dashboard in M001.
-
-### R003 — Railway deployment path is truthful and repeatable
-- Class: launchability
-- Status: active
-- Description: The repository must expose a Railway-first deployment path whose env contract, commands, health/readiness checks, and rollback/support guidance match the real runtime.
-- Why it matters: A deploy target that cannot be repeated cleanly is not production-ready.
-- Source: user
-- Primary owning slice: M001/S01
-- Supporting slices: M001/S04
-- Validation: mapped
-- Notes: Docker may remain supported, but Railway is the first proof target for this milestone.
+- Notes: S01 proved the health, diagnostics, and tenant-scoped smoke surfaces that S02 operators will rely on, but it did not yet prove tenant lifecycle execution end-to-end.
 
 ### R004 — The active commercial wedge is dental, med_spa, and real_estate
 - Class: differentiator
@@ -58,17 +47,6 @@ Guidelines:
 - Validation: mapped
 - Notes: Existing coach/agency positioning is not active for M001.
 
-### R005 — Operators have failure visibility without code spelunking
-- Class: failure-visibility
-- Status: active
-- Description: Health, diagnostics, smoke outputs, and tenant-safe operational inspection surfaces must expose enough signal for an operator or future agent to localize failures quickly.
-- Why it matters: Production systems fail; the difference between workable and unworkable is how fast truth shows up.
-- Source: research
-- Primary owning slice: M001/S01
-- Supporting slices: M001/S02, M001/S04
-- Validation: mapped
-- Notes: Avoid raw secret leakage and avoid requiring ad hoc log archaeology for routine triage.
-
 ### R006 — Support tiers are stated honestly
 - Class: constraint
 - Status: active
@@ -78,11 +56,31 @@ Guidelines:
 - Primary owning slice: M001/S03
 - Supporting slices: M001/S01
 - Validation: mapped
-- Notes: This includes the old Setter wedge and broader provider combinations.
+- Notes: S01 retired the biggest deploy-surface lies around legacy webhook aliases and tenant-held provider secrets, but full support-tier positioning still belongs to S03.
 
 ## Validated
 
-None yet. Bootstrap planning is complete, but no requirement has been proven by finished slice work.
+### R003 — Railway deployment path is truthful and repeatable
+- Class: launchability
+- Status: validated
+- Description: The repository must expose a Railway-first deployment path whose env contract, commands, health/readiness checks, and rollback/support guidance match the real runtime.
+- Why it matters: A deploy target that cannot be repeated cleanly is not production-ready.
+- Source: user
+- Primary owning slice: M001/S01
+- Supporting slices: M001/S04
+- Validation: validated by M001/S01
+- Notes: Proven on 2026-03-11 by passing `npm test -- --runInBand --runTestsByPath tests/runtime-health-diagnostics.test.js tests/runtime-ingress-contract.test.js` plus `bash scripts/verify-s01-runtime-truth.sh`, with README/runbook/env/package/deploy surfaces aligned to the single-service Railway runtime.
+
+### R005 — Operators have failure visibility without code spelunking
+- Class: failure-visibility
+- Status: validated
+- Description: Health, diagnostics, smoke outputs, and tenant-safe operational inspection surfaces must expose enough signal for an operator or future agent to localize failures quickly.
+- Why it matters: Production systems fail; the difference between workable and unworkable is how fast truth shows up.
+- Source: research
+- Primary owning slice: M001/S01
+- Supporting slices: M001/S02, M001/S04
+- Validation: validated by M001/S01
+- Notes: Proven on 2026-03-11 by passing runtime contract tests and by live degraded-runtime checks against `/health` and `/admin/runtime/diagnostics`, which now surface redacted dependency reasons, worker state, legacy-route mode, and last-error metadata instead of false-green status.
 
 ## Deferred
 
@@ -182,9 +180,9 @@ None yet. Bootstrap planning is complete, but no requirement has been proven by 
 |---|---|---|---|---|---|
 | R001 | primary-user-loop | active | M001/S04 | M001/S01, M001/S02, M001/S03 | mapped |
 | R002 | admin/support | active | M001/S02 | M001/S01, M001/S04 | mapped |
-| R003 | launchability | active | M001/S01 | M001/S04 | mapped |
+| R003 | launchability | validated | M001/S01 | M001/S04 | validated |
 | R004 | differentiator | active | M001/S03 | M001/S02, M001/S04 | mapped |
-| R005 | failure-visibility | active | M001/S01 | M001/S02, M001/S04 | mapped |
+| R005 | failure-visibility | validated | M001/S01 | M001/S02, M001/S04 | validated |
 | R006 | constraint | active | M001/S03 | M001/S01 | mapped |
 | R020 | differentiator | deferred | none | none | unmapped |
 | R021 | integration | deferred | none | none | unmapped |
@@ -197,7 +195,7 @@ None yet. Bootstrap planning is complete, but no requirement has been proven by 
 
 ## Coverage Summary
 
-- Active requirements: 6
-- Mapped to slices: 6
-- Validated: 0
+- Active requirements: 4
+- Mapped to slices: 4
+- Validated: 2
 - Unmapped active requirements: 0

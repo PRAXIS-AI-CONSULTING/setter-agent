@@ -9,7 +9,8 @@
     "test": "jest --coverage",
     "test:e2e": "jest --config jest.e2e.config.js",
     "test:webhook": "./scripts/test-webhook.sh",
-    "deploy": "./scripts/deploy.sh",
+    "test:webhook:help": "bash ./scripts/test-webhook.sh --help",
+    "test:webhook:dry-run": "bash ./scripts/test-webhook.sh --dry-run --tenant demo-tenant",
     "deploy:railway": "railway up",
     "lint": "eslint src/ tests/",
     "format": "prettier --write src/ tests/",
@@ -34,7 +35,8 @@
     "eslint": "^8.54.0",
     "jest": "^29.7.0",
     "nodemon": "^3.0.1",
-    "prettier": "^3.1.0"
+    "prettier": "^3.1.0",
+    "supertest": "^7.2.2"
   },
   "engines": {
     "node": ">=18.0.0"

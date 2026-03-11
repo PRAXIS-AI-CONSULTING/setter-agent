@@ -8,6 +8,7 @@ const express = require("express");
 const rateLimit = require("express-rate-limit");
 const TenantService = require("../services/tenant-service");
 const TenantServicesFactory = require("../services/tenant-services-factory");
+const runtimeStatus = require("../services/runtime-status");
 const { getSupabase } = require("../lib/supabase");
 
 let tenantService = new TenantService();
@@ -64,6 +65,13 @@ function requireAdminKey(req, res, next) {
 
 router.use(adminRateLimiter);
 router.use(requireAdminKey);
+
+function sendRuntimeDiagnostics(_req, res) {
+  res.json(runtimeStatus.getDiagnosticsSnapshot());
+}
+
+router.get("/runtime", sendRuntimeDiagnostics);
+router.get("/runtime/diagnostics", sendRuntimeDiagnostics);
 
 router.get("/tenants", async (_req, res) => {
   try {

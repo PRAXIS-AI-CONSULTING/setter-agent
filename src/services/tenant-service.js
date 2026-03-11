@@ -61,17 +61,22 @@ class TenantService {
   /**
    * Get all tenants with status 'active'
    */
-  async getAllActiveTenants() {
+  async getAllActiveTenants(options = {}) {
+    const { throwOnError = false } = options;
     const { data, error } = await getSupabase()
       .from("tenants")
       .select("*")
       .eq("status", "active");
 
     if (error) {
-      console.error(
-        "[TenantService] Failed to fetch active tenants:",
-        error.message,
+      const fetchError = new Error(
+        `Failed to fetch active tenants: ${error.message}`,
       );
+      if (throwOnError) {
+        throw fetchError;
+      }
+
+      console.error("[TenantService]", fetchError.message);
       return [];
     }
 

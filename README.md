@@ -1,174 +1,160 @@
 # Setter Agent
 
-Multi-tenant AI appointment setter for WhatsApp/SMS/Facebook/Form lead intake.
+Multi-tenant AI appointment setter for WhatsApp, SMS, Facebook, and form lead intake.
 
-It qualifies inbound leads, actively presents available calendar slots, books appointments, schedules reminders, handles no-shows with rescheduling, runs nurture sequences, syncs to CRM (HubSpot/Pipedrive/GoHighLevel), and sends owner alerts.
+## Runtime Truth
 
-## Architecture
+- **Railway is the first-class deploy target.** The checked-in deploy contract is one Node/Express service started with `npm start` behind Railway's HTTP edge.
+- **This is a single-service runtime.** Public webhooks, the admin API, and background worker loops all run inside the same app process.
+- **Redis and Supabase are required runtime dependencies.** `GET /health` returns `200` only when both are up; otherwise it returns `503` with redacted failure reasons.
+- **Operator inspection starts with `/health` and `/admin/runtime/diagnostics`.** The admin diagnostics route requires `X-Admin-Key: <ADMIN_API_KEY>`.
+- **The sanctioned ingress smoke path is tenant-scoped form intake.** Use `bash scripts/test-webhook.sh --tenant <slug> --secret <tenant-form-webhook-secret>` against `POST /webhook/:tenantSlug/form`.
+- **Unscoped `/webhook/*` aliases are migration-only.** They are disabled by default and only come back when `LEGACY_TENANT_SLUG` is set intentionally for a temporary cutover window.
 
-```text
-Inbound Webhooks (WhatsApp/Twilio/Facebook/Form)
-  -> Tenant Resolver + Service Factory
-  -> Qualification Engine (state machine)
-  -> Score (HOT/WARM/COLD)
-     HOT  -> Booking Manager (Calendly/Cal.com) -> Appointments
-     WARM -> Nurture Engine (Redis sorted set + Supabase)
-     COLD -> Park / optional nurture
+## Local Development
 
-Booked Appointment
-  -> Reminder Engine (24h/1h/15min)
-  -> CRM Booking Sync
-  -> Booking Alert
-
-Appointment Lifecycle
-  -> Calendar Webhooks
-  -> Completion / Cancellation / No-show Handler
-  -> Re-engagement + Reschedule
-
-Admin API
-  -> Tenant CRUD
-  -> Stats (appointments, nurture, reminders, leads)
-```
-
-## Quick Start
-
-1. Install dependencies:
+For local development only:
 
 ```bash
 npm install
-```
-
-2. Create runtime config:
-
-```bash
 cp config/.env.example config/.env
 cp config/client-config.example.json config/client-config.json
-```
-
-3. Start locally:
-
-```bash
 docker-compose up --build
+curl http://localhost:3000/health
 ```
 
-4. Verify health:
+Production deployment guidance lives in [`docs/railway-runbook.md`](docs/railway-runbook.md).
+
+## Shared Runtime Environment Contract
+
+Use [`config/.env.example`](config/.env.example) as the checked-in source of truth for shared platform env.
+
+| Key | Required | Purpose |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | Yes | Default LLM credential for tenant qualification flows when a tenant does not override it in `secrets`. |
+| `OPENAI_MODEL` | No | Default model name; falls back to `gpt-4o-mini`. |
+| `SUPABASE_URL` | Yes | Tenant registry and application persistence. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Service-role access for tenant/admin/runtime operations. |
+| `REDIS_URL` | Yes | Shared Redis used by conversation state, reminder, nurture, and worker coordination. |
+| `ADMIN_API_KEY` | Yes | Protects `/admin/*`, including `/admin/runtime/diagnostics`. |
+| `WEBHOOK_VALIDATE_SIGNATURES` | No | Defaults to `true`; set to `false` only for controlled local debugging. |
+| `REMINDER_POLL_INTERVAL_MS`, `NURTURE_POLL_INTERVAL_MS`, `NOSHOW_POLL_INTERVAL_MS`, `WORKER_RECONCILE_INTERVAL_MS` | No | Worker cadence tuning for the single-process runtime. |
+| `NURTURE_BATCH_SIZE`, `CONVERSATION_TIMEOUT_MINUTES`, `EVENT_DEDUP_TTL_MS`, `EVENT_DEDUP_MAX_SIZE` | No | Runtime behavior tuning. |
+| `LEGACY_TENANT_SLUG` | No | Temporary migration flag that re-enables unscoped webhook aliases for one tenant. |
+
+### Tenant-Held Config and Secrets
+
+Do **not** treat provider credentials as deploy-wide Railway env. Store them per tenant in tenant `config` / `secrets` (via the admin API or direct tenant management) instead.
+
+Examples of tenant-held values:
+
+- `form_webhook_secret`
+- `whatsapp_*` / Meta signing secrets
+- `twilio_*`
+- `hubspot_*`, `pipedrive_*`, `ghl_*`
+- `calendly_*`, `calcom_*`
+- SMTP notification credentials
+- tenant-specific `openai_api_key`
+
+That separation keeps the Railway service contract small and honest while still supporting different providers per tenant.
+
+## Operator Checks
+
+### Public health
 
 ```bash
 curl http://localhost:3000/health
 ```
 
-## Environment Variables
+Expected behavior:
 
-Use `config/.env.example` as source of truth. Key groups:
+- `200` when Redis and Supabase are both reachable
+- `503` with structured dependency reasons when either dependency is degraded
+- summarized worker state and legacy-route mode in the same response
 
-- OpenAI: `OPENAI_API_KEY`, `OPENAI_MODEL`
-- Messaging: WhatsApp + Twilio credentials
-- Calendar: `CALENDLY_*`, `CALCOM_*`
-- CRM: `HUBSPOT_*`, `PIPEDRIVE_*`, `GHL_*`
-- Infra: `REDIS_URL`, `PORT`, `ADMIN_API_KEY`
-- Workers: `REMINDER_POLL_INTERVAL_MS`, `NURTURE_POLL_INTERVAL_MS`, `NOSHOW_POLL_INTERVAL_MS`
+### Admin diagnostics
 
-## Tenant Onboarding (Admin API)
+```bash
+curl http://localhost:3000/admin/runtime/diagnostics \
+  -H 'X-Admin-Key: your-admin-api-key'
+```
+
+Use this when `/health` is degraded or when you need worker bootstrap/reconcile timestamps, dependency reasons, legacy-route state, or the latest runtime error without exposing secrets.
+
+### Tenant-scoped ingress smoke
+
+```bash
+bash scripts/test-webhook.sh \
+  --url http://localhost:3000 \
+  --tenant acme-dental \
+  --secret tenant-form-webhook-secret
+```
+
+Notes:
+
+- The helper only exercises `POST /webhook/:tenantSlug/form`.
+- It asserts `200`, `x-tenant-slug=<tenant>`, and that `x-legacy-route-mode` is absent.
+- `--secret` is the tenant's configured form webhook secret, not a shared Railway env var.
+- Use `bash scripts/test-webhook.sh --dry-run --tenant <slug>` to inspect the exact request without sending traffic.
+
+## Admin API
 
 All admin endpoints require `X-Admin-Key: <ADMIN_API_KEY>`.
 
-### Create Tenant
+Common operator surfaces:
 
-```bash
-curl -X POST http://localhost:3000/admin/tenants \
-  -H 'Content-Type: application/json' \
-  -H 'X-Admin-Key: your-admin-api-key' \
-  -d '{"slug":"growth-academy","name":"Growth Academy","config":{},"secrets":{}}'
-```
-
-### Tenant Metrics
-
+- `GET /admin/runtime/diagnostics`
+- `GET /admin/tenants`
+- `POST /admin/tenants`
 - `GET /admin/tenants/:id/stats`
 - `GET /admin/tenants/:id/appointments`
 - `GET /admin/tenants/:id/nurture`
 - `GET /admin/tenants/:id/reminders`
 - `GET /admin/tenants/:id/leads`
 
-## Webhooks
+Example tenant create request:
 
-Scoped webhook URLs:
+```bash
+curl -X POST http://localhost:3000/admin/tenants \
+  -H 'Content-Type: application/json' \
+  -H 'X-Admin-Key: your-admin-api-key' \
+  -d '{
+    "slug": "acme-dental",
+    "name": "Acme Dental",
+    "config": {
+      "company": { "name": "Acme Dental" },
+      "messaging": { "twilio": { "from": "+15551234567" } }
+    },
+    "secrets": {
+      "form_webhook_secret": "tenant-form-webhook-secret"
+    }
+  }'
+```
 
-- `POST /webhook/:tenantSlug/whatsapp`
-- `POST /webhook/:tenantSlug/twilio`
-- `POST /webhook/:tenantSlug/facebook`
-- `POST /webhook/:tenantSlug/form`
-- `POST /webhook/:tenantSlug/calendly`
-- `POST /webhook/:tenantSlug/calcom`
+## Railway Deployment
 
-## Calendar Setup
+Railway is the deploy path this repo supports first.
 
-### Calendly
+```bash
+railway up
+```
 
-- Configure `CALENDLY_API_KEY`
-- Configure `CALENDLY_EVENT_TYPE_URI`
-- Optional signature key: `CALENDLY_WEBHOOK_SIGNING_KEY`
+After each deploy:
 
-### Cal.com
+1. `curl https://<your-app>/health`
+2. `curl https://<your-app>/admin/runtime/diagnostics -H 'X-Admin-Key: ...'`
+3. `bash scripts/test-webhook.sh --url https://<your-app> --tenant <slug> --secret <tenant-form-webhook-secret>`
 
-- Configure `CALCOM_API_KEY`
-- Configure `CALCOM_EVENT_TYPE_ID`
-- Optional signature secret: `CALCOM_WEBHOOK_SECRET`
+For full deploy, rollback, and support guidance, use [`docs/railway-runbook.md`](docs/railway-runbook.md).
 
-## CRM Setup
+## Legacy Route Compatibility
 
-Set `config.crm.provider` per tenant:
-
-- `hubspot`
-- `pipedrive`
-- `gohighlevel`
-
-Booking and scoring events are synced and tagged by provider-specific mappings in tenant config.
-
-## Worker Engines
-
-- Reminder Engine: Redis sorted set (`stl:{tenantId}:reminders`)
-- Nurture Engine: Redis sorted set (`stl:{tenantId}:nurture`)
-- No-show Handler: periodic appointment scan + re-engagement flow
-
-Workers start automatically per active tenant and stop on shutdown.
+Legacy unscoped webhook aliases are **not** the sanctioned contract. They are available only when `LEGACY_TENANT_SLUG` is set for a controlled migration window, and diagnostics will report that mode explicitly.
 
 ## Testing
 
-Run all tests:
-
 ```bash
 npm test
-```
-
-Run lint:
-
-```bash
 npm run lint
+bash scripts/verify-s01-runtime-truth.sh
 ```
-
-Run load simulation:
-
-```bash
-node scripts/load-test.js
-```
-
-## Production Deployment
-
-Use `docker-compose.prod.yml`:
-
-```bash
-docker-compose -f docker-compose.prod.yml up -d --build
-```
-
-Validate:
-
-```bash
-curl http://localhost:3000/health
-```
-
-## Troubleshooting
-
-- Health returns 503: verify Redis and Supabase credentials.
-- Booking falls back to link: check calendar provider credentials and event type settings.
-- CRM sync errors: verify provider API key and field mappings.
-- Missing reminders/nurture: confirm worker interval env vars and Redis connectivity.

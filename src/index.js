@@ -15,6 +15,7 @@ const CalComClient = require("./integrations/calendar/calcom");
 const CalendlyClient = require("./integrations/calendar/calendly");
 const TenantService = require("./services/tenant-service");
 const TenantServicesFactory = require("./services/tenant-services-factory");
+const runtimeStatus = require("./services/runtime-status");
 const adminRouter = require("./routes/admin");
 const { getSupabase } = require("./lib/supabase");
 
@@ -90,26 +91,38 @@ function startWorkersForTenant(tenant, services) {
   });
 }
 
-async function bootstrapActiveTenantWorkers() {
+async function bootstrapActiveTenantWorkers(phase = "bootstrap") {
+  runtimeStatus.markWorkerPhaseStart(phase);
+
   try {
-    const tenants = (await tenantService.getAllActiveTenants()) || [];
+    const tenants =
+      (await tenantService.getAllActiveTenants({ throwOnError: true })) || [];
     for (const tenant of tenants) {
       const services = tenantServicesFactory.getServicesForTenant(tenant);
       startWorkersForTenant(tenant, services);
     }
+
+    runtimeStatus.markWorkerPhaseSuccess(phase, {
+      tenant_count: tenants.length,
+      active_worker_sets: activeWorkers.size,
+    });
   } catch (error) {
-    console.warn("[Workers] Bootstrap failed:", error.message);
+    runtimeStatus.markWorkerPhaseFailure(phase, error, {
+      active_worker_sets: activeWorkers.size,
+    });
+    console.warn(`[Workers] ${phase} failed:`, error.message);
   }
 }
 
 function startWorkerBootstrapLoop() {
-  bootstrapActiveTenantWorkers();
+  bootstrapActiveTenantWorkers("bootstrap");
   const reconcileIntervalMs = Number(
     process.env.WORKER_RECONCILE_INTERVAL_MS || 5 * 60 * 1000,
   );
+  runtimeStatus.setReconcileTimerActive(true);
   if (workerBootstrapTimer) clearInterval(workerBootstrapTimer);
   workerBootstrapTimer = setInterval(() => {
-    bootstrapActiveTenantWorkers();
+    bootstrapActiveTenantWorkers("reconcile");
   }, reconcileIntervalMs);
   workerBootstrapTimer.unref?.();
 }
@@ -333,6 +346,16 @@ function sanitizeLogText(text, maxLength = 120) {
     : compact;
 }
 
+function applyIngressRouteHeaders(req, res, tenantSlug) {
+  if (tenantSlug) {
+    res.set("x-tenant-slug", tenantSlug);
+  }
+
+  if (req.legacyRouteMode) {
+    res.set("x-legacy-route-mode", req.legacyRouteMode);
+  }
+}
+
 // ───────────────────────────── Tenant middleware ─────────────────────────────
 
 async function resolveTenant(req, res, next) {
@@ -346,6 +369,7 @@ async function resolveTenant(req, res, next) {
     req.tenantConfig = tenant.config || {};
     req.tenantSecrets = tenant.secrets || {};
     req.services = tenantServicesFactory.getServicesForTenant(tenant);
+    applyIngressRouteHeaders(req, res, tenant.slug);
     startWorkersForTenant(tenant, req.services);
     next();
   } catch (error) {
@@ -364,28 +388,38 @@ app.use("/admin", adminRouter);
 // ───────────────────────────── Health check ─────────────────────────────
 
 app.get("/health", async (req, res) => {
-  const checks = {
-    redis: false,
-    supabase: false,
-    uptime: process.uptime(),
-  };
-
   try {
     const ping = await healthRedis.ping();
-    checks.redis = ping === "PONG";
+    runtimeStatus.setDependency("redis", {
+      status: ping === "PONG" ? "up" : "down",
+      reason: ping === "PONG" ? null : `Unexpected Redis ping response: ${ping}`,
+    });
   } catch (error) {
-    checks.redis = false;
+    runtimeStatus.setDependency("redis", {
+      status: "down",
+      reason: error.message,
+    });
   }
 
   try {
-    await getSupabase().from("tenants").select("id").limit(1);
-    checks.supabase = true;
+    const supabaseHealthResult = await getSupabase()
+      .from("tenants")
+      .select("id")
+      .limit(1);
+
+    runtimeStatus.setDependency("supabase", {
+      status: supabaseHealthResult?.error ? "down" : "up",
+      reason: supabaseHealthResult?.error?.message || null,
+    });
   } catch (error) {
-    checks.supabase = false;
+    runtimeStatus.setDependency("supabase", {
+      status: "down",
+      reason: error.message,
+    });
   }
 
-  const healthy = checks.redis && checks.supabase;
-  res.status(healthy ? 200 : 503).json(checks);
+  const snapshot = runtimeStatus.getHealthSnapshot({ uptime: process.uptime() });
+  res.status(snapshot.status === "ok" ? 200 : 503).json(snapshot);
 });
 
 // ───────────────────────────── WhatsApp Webhook ─────────────────────────────
@@ -1400,10 +1434,12 @@ function formatDate(isoString) {
 // to the specified tenant. This allows a zero-downtime migration.
 
 const LEGACY_TENANT_SLUG = process.env.LEGACY_TENANT_SLUG;
+runtimeStatus.setLegacyRouteMode({ mode: "disabled" });
 if (LEGACY_TENANT_SLUG) {
   const legacyTenantMiddleware = (req, res, next) => {
     req.params = req.params || {};
     req.params.tenantSlug = LEGACY_TENANT_SLUG;
+    req.legacyRouteMode = "migration-only";
     resolveTenant(req, res, next);
   };
 
@@ -1434,21 +1470,33 @@ if (LEGACY_TENANT_SLUG) {
 
   // Guard against infinite recursion if LEGACY_TENANT_SLUG matches a webhook path
   if (legacyWebhookPaths.includes(LEGACY_TENANT_SLUG)) {
+    runtimeStatus.setLegacyRouteMode({
+      mode: "disabled",
+      tenantSlug: LEGACY_TENANT_SLUG,
+      conflict: true,
+      reason: "LEGACY_TENANT_SLUG conflicts with webhook path names",
+    });
     console.error(
       `[Legacy] LEGACY_TENANT_SLUG="${LEGACY_TENANT_SLUG}" conflicts with webhook path names. Legacy routes disabled.`,
     );
   } else {
+    runtimeStatus.setLegacyRouteMode({
+      mode: "migration-only",
+      tenantSlug: LEGACY_TENANT_SLUG,
+    });
+
     for (const webhookPath of legacyWebhookPaths) {
       app.post(`/webhook/${webhookPath}`, (req, res) => {
         // Rewrite the URL so Express matches the tenant-scoped route
+        req.legacyRouteMode = "migration-only";
         req.url = `/webhook/${LEGACY_TENANT_SLUG}/${webhookPath}`;
         req.params = { tenantSlug: LEGACY_TENANT_SLUG };
         app.handle(req, res);
       });
     }
-  }
 
-  console.log(`[Legacy] Routes aliased to tenant: ${LEGACY_TENANT_SLUG}`);
+    console.log(`[Legacy] Routes aliased to tenant: ${LEGACY_TENANT_SLUG}`);
+  }
 }
 
 // ───────────────────────────── Start server ─────────────────────────────
@@ -1473,6 +1521,7 @@ process.on("SIGTERM", async () => {
       clearInterval(workerBootstrapTimer);
       workerBootstrapTimer = null;
     }
+    runtimeStatus.setReconcileTimerActive(false);
     tenantServicesFactory.clearCache();
     await healthRedis.quit();
   } catch (err) {
