@@ -1,14 +1,14 @@
 # GSD State
 
 **Active Milestone:** M001 — Production-ready delivery foundation
-**Active Slice:** S03 — Priority vertical packaging
-**Active Task:** Complete — ready to move to S04
-**Phase:** S03 is complete. Internal operator docs now route through `INDUSTRY_PROFILES.md`, the full packaging/runtime/operator verification set is green, and the slice closes on one honest Meta + HubSpot + Calendly package boundary for `dental`, `med_spa`, and `real_estate`.
-**Slice Branch:** gsd/M001/S03
+**Active Slice:** S04 — Railway production proof
+**Active Task:** T01 planning complete — ready to lock the proof-pack contract suite
+**Phase:** S04 is planned. The slice now has a five-task path: freeze the Railway proof-pack contract, publish the live-proof checklist and tenant patch, create a stable blocker-safe artifact bundle with a verifier, wire all repo docs to that proof path, then execute the real Railway proof run or capture the exact live blocker truthfully.
+**Slice Branch:** gsd/M001/S04
 **Active Workspace:** /home/alonso/projects/setter-agent
-**Next Action:** Start S04 planning/execution to prove the assembled Railway golden path with real tenant credentials using the now-locked S01/S02/S03 runtime, operator, and packaging contracts.
-**Last Updated:** 2026-03-11
-**Requirements Status:** 3 active · 3 validated · 4 deferred · 4 out of scope
+**Next Action:** Execute T01 by adding `tests/railway-production-proof-pack.test.js` and its fixtures as the failing proof boundary for R001.
+**Last Updated:** 2026-03-12
+**Requirements Status:** 1 active · 5 validated · 4 deferred · 4 out of scope
 
 ## Recent Decisions
 
@@ -33,8 +33,12 @@
 - D019: `INDUSTRY_PROFILES.md` will be the authoritative support-tier surface for active wedge vs secondary vs migration-only positioning
 - D020: Active-wedge qualification and scoring specialization stays inside registered prompt packs instead of branching the engines
 - D021: `INDUSTRY_PROFILES.md` is the live package boundary; `config/client-config*.json` and `PRD-setter-agent.md` are reference-only or historical surfaces
+- D022: Internal operator docs stay subordinate to the repo packaging contract while preserving the S02 helper → smoke → health → diagnostics proof path
+- D023: S04 uses a repo-level Railway proof-pack contract suite plus a proof-bundle verifier before the live run
+- D024: S04 proof artifacts live at `artifacts/railway-proof/latest/` with one canonical required-file set
+- D025: S04 only counts as success with provider-side WhatsApp + HubSpot + Calendly confirmation plus Railway restart/re-smoke evidence; otherwise it records an explicit blocker
 
 ## Blockers
 
-- Final S04 proof will require a real Railway environment and the strongest safe provider-credential exercise available.
-- S03 must still close the remaining truth gap around active-wedge packaging and honest secondary-support language.
+- Final R001 closure still depends on a real Railway deployment target and tenant-held live provider credentials for the packaged wedge.
+- Provider-side confirmation remains partly manual because the current runtime does not expose durable WhatsApp/HubSpot/Calendly success signals on its own.
