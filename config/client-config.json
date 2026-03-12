@@ -1,17 +1,21 @@
 {
+  "_reference_status": "reference-only local sample. The authoritative M001 package contract lives in ../INDUSTRY_PROFILES.md. For real tenant onboarding, use docs/internal/payloads/*.json plus scripts/admin/manage-tenant.js.",
+  "_supported_active_wedge": ["dental", "med_spa", "real_estate"],
+  "_primary_stack": ["meta", "hubspot", "calendly"],
   "company": {
-    "name": "Growth Academy",
-    "industry": "coaching",
-    "timezone": "America/New_York",
-    "owner_name": "John Smith",
+    "name": "Luna Med Spa",
+    "industry": "med_spa",
+    "timezone": "America/Santiago",
+    "owner_name": "Dra. Valentina Rojas",
     "business_hours": {
-      "start": "09:00",
-      "end": "18:00"
+      "start": "10:00",
+      "end": "19:00",
+      "days": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
     }
   },
   "agent": {
-    "name": "Alex",
-    "language": "en"
+    "name": "Valentina",
+    "language": "es"
   },
   "qualification": {
     "max_questions": 5,
@@ -23,9 +27,9 @@
       "matchType": "all",
       "conditions": [
         {
-          "field": "timeline",
+          "field": "treatment_timeline",
           "operator": "contains",
-          "values": ["this month", "asap", "now"]
+          "values": ["this month", "asap", "this week"]
         },
         {
           "field": "investment_readiness",
@@ -38,9 +42,9 @@
       "matchType": "any",
       "conditions": [
         {
-          "field": "current_revenue",
+          "field": "primary_goal",
           "operator": "contains",
-          "values": ["10k", "20k", "50k"]
+          "values": ["consultation", "skin", "body", "face"]
         }
       ]
     },
@@ -50,40 +54,40 @@
         {
           "field": "investment_readiness",
           "operator": "contains",
-          "values": ["no", "not sure"]
+          "values": ["no", "not sure", "later"]
         }
       ]
     }
   },
   "booking": {
     "provider": "calendly",
-    "calendly_api_key": "...",
-    "calendly_event_type_uri": "...",
+    "calendly_api_key": "replace-with-calendly-api-key",
+    "calendly_event_type_uri": "https://api.calendly.com/event_types/replace-with-med-spa-event-type-id",
     "slot_presentation": {
       "max_slots": 5,
       "lookahead_days": 7,
-      "preferred_times": ["10:00", "14:00", "16:00"],
-      "timezone": "America/New_York"
+      "preferred_times": ["11:00", "15:00", "18:00"],
+      "timezone": "America/Santiago"
     },
-    "meeting_link": "https://zoom.us/j/...",
-    "confirmation_message": "You're confirmed for {{date}} at {{time}}. Here's your meeting link: {{meeting_link}}",
+    "meeting_link": "https://zoom.us/j/replace-with-meeting-link",
+    "confirmation_message": "Te confirmo tu evaluación para {{date}} a las {{time}}. Aquí tienes tu enlace: {{meeting_link}}",
     "buffer_minutes": 15,
-    "fallback_link": "https://calendly.com/growthacademy/strategy-call"
+    "fallback_link": "https://calendly.com/luna-med-spa/consultation"
   },
   "reminders": {
     "enabled": true,
     "schedule": ["24h", "1h"],
     "templates": {
-      "24h": "Quick reminder: you have a call with {{company_name}} tomorrow at {{time}}. Here's your link: {{meeting_link}}",
-      "1h": "Your call with {{company_name}} starts in 1 hour. See you at {{time}}! Link: {{meeting_link}}",
-      "15min": "Starting in 15 min. Click to join: {{meeting_link}}"
+      "24h": "Recordatorio: tu cita con {{company_name}} es mañana a las {{time}}. Link: {{meeting_link}}",
+      "1h": "Tu cita con {{company_name}} empieza en 1 hora. Nos vemos a las {{time}}. Link: {{meeting_link}}",
+      "15min": "Comenzamos en 15 minutos. Ingresa aquí: {{meeting_link}}"
     }
   },
   "noshow": {
     "grace_period_minutes": 15,
     "reengagement_attempts": 2,
     "reengagement_delays_hours": [0.5, 24],
-    "message_template": "Hey {{name}}, looks like we missed you today. No worries - want to reschedule? Here are some times that work:"
+    "message_template": "Hola {{name}}, parece que no pudiste conectarte hoy. ¿Quieres reagendar?"
   },
   "nurture": {
     "enabled": true,
@@ -91,92 +95,81 @@
       "warm": [
         {
           "delay_hours": 24,
-          "message": "Hey {{name}}, just wanted to share a quick tip about {{topic}}..."
+          "message": "Hola {{name}}, te comparto una recomendación para prepararte antes de tu evaluación estética..."
         },
         {
           "delay_hours": 72,
-          "message": "A lot of our clients were in a similar spot before they started. Here's what changed for them..."
-        },
-        {
-          "delay_hours": 168,
-          "message": "{{name}}, I'd love to see if now is a better time to chat. Want to hop on a quick call?"
+          "message": "Muchas pacientes empiezan con dudas parecidas. Si quieres, revisamos cuál tratamiento te conviene mejor."
         }
       ],
       "cold": [
         {
           "delay_hours": 720,
-          "message": "Hey {{name}}, just checking in. Things change fast - if you're ready to explore coaching, we're here."
+          "message": "Hola {{name}}, quedo atenta si más adelante quieres retomar tu evaluación."
         }
       ]
     },
     "requalify_after_sequence": true
   },
   "crm": {
-    "provider": "gohighlevel",
-    "api_key": "...",
-    "location_id": "...",
+    "provider": "hubspot",
+    "pipeline": "aesthetic-consults",
     "field_mappings": {
       "phone": "phone",
-      "name": "contactName",
+      "name": "firstname",
       "email": "email",
-      "score": "customField_score",
-      "current_revenue": "customField_revenue",
-      "main_challenge": "customField_challenge",
-      "appointment_date": "customField_appointment",
-      "conversation_summary": "notes"
+      "score": "lead_score",
+      "primary_goal": "treatment_goal",
+      "treatment_timeline": "treatment_timeline",
+      "appointment_date": "appointment_date",
+      "conversation_summary": "conversation_summary"
     },
     "tags": {
-      "hot": "AI-Setter-HOT",
-      "warm": "AI-Setter-WARM",
-      "cold": "AI-Setter-COLD",
-      "booked": "AI-Setter-BOOKED",
-      "no_show": "AI-Setter-NO-SHOW"
-    },
-    "pipeline_id": "...",
-    "stage_mappings": {
-      "qualified": "stage_1",
-      "booked": "stage_2",
-      "completed": "stage_3",
-      "no_show": "stage_4"
+      "hot": "setter-hot",
+      "warm": "setter-warm",
+      "cold": "setter-cold",
+      "booked": "setter-booked",
+      "no_show": "setter-no-show"
     }
   },
   "messaging": {
     "whatsapp_provider": "meta",
-    "twilio": {
-      "account_sid": "...",
-      "auth_token": "...",
-      "from": "+15551234567"
-    }
+    "default_country_code": "56"
   },
   "notifications": {
     "hot_lead_alert": {
       "enabled": true,
       "recipients": [
-        { "type": "whatsapp", "phone": "+15551234567" },
-        { "type": "email", "address": "owner@growthacademy.com" }
+        { "type": "whatsapp", "phone": "replace-with-ops-whatsapp" },
+        { "type": "email", "address": "owner@luna-med-spa.example" }
       ]
     },
     "booking_alert": {
       "enabled": true,
       "recipients": [
-        { "type": "whatsapp", "phone": "+15551234567" },
-        { "type": "email", "address": "owner@growthacademy.com" }
+        { "type": "email", "address": "owner@luna-med-spa.example" }
       ]
     },
     "noshow_alert": {
       "enabled": true,
-      "recipients": [{ "type": "email", "address": "owner@growthacademy.com" }]
+      "recipients": [
+        { "type": "email", "address": "ops@luna-med-spa.example" }
+      ]
     },
     "daily_summary": {
       "enabled": true,
-      "time": "19:00",
-      "recipients": [{ "type": "email", "address": "owner@growthacademy.com" }]
+      "time": "20:00",
+      "recipients": [
+        { "type": "email", "address": "ops@luna-med-spa.example" }
+      ]
     },
     "weekly_summary": {
       "enabled": true,
       "day": "monday",
       "time": "09:00",
-      "recipients": [{ "type": "email", "address": "owner@growthacademy.com" }]
+      "recipients": [
+        { "type": "email", "address": "ops@luna-med-spa.example" }
+      ]
     }
   }
 }

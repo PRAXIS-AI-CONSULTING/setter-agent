@@ -1,5 +1,9 @@
 # Internal Troubleshooting Matrix
 
+Start with `INDUSTRY_PROFILES.md` for the repo-level packaging contract.
+The active M001 package for this matrix is **Meta + HubSpot + Calendly** for `dental`, `med_spa`, and `real_estate`.
+Anything outside that boundary is supported-but-secondary, custom, or migration-only work and should not be presented as equal to the default pack.
+
 Use this matrix to route tenant issues to the right proof surface fast.
 
 ## First Principles
@@ -10,6 +14,7 @@ Always verify in this order:
 3. `bash scripts/test-webhook.sh`
 4. redacted helper output from `scripts/admin/manage-tenant.js`
 
+Unscoped `/webhook/*` aliases are migration-only legacy ingress, not proof for the active pack.
 Do **not** use raw tenant detail from `GET /admin/tenants/:id` as a handoff artifact.
 Do **not** treat `GET /admin/tenants/:id/stats` or other archive-only read models as proof that the current runtime is healthy.
 

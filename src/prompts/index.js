@@ -10,6 +10,7 @@ const consulting = require("./consulting");
 
 // Backward-compatible prompt packs from the source codebase.
 const dental = require("./dental");
+const medSpa = require("./med_spa");
 const realEstate = require("./real_estate");
 const insurance = require("./insurance");
 const homeServices = require("./home_services");
@@ -20,6 +21,7 @@ const prompts = {
   high_ticket: highTicket,
   consulting,
   dental,
+  med_spa: medSpa,
   real_estate: realEstate,
   insurance,
   home_services: homeServices,

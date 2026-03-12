@@ -55,7 +55,7 @@ This milestone is complete only when all are true:
   > After this: the repo’s Railway/env/docs/health/smoke contract truthfully matches the real tenant-scoped runtime and can be re-checked locally and in CI.
 - [x] **S02: Internal onboarding and support pack** `risk:medium` `depends:[S01]`
   > After this: an internal operator can create, update, deactivate, smoke-test, and troubleshoot a tenant using checked-in templates, admin API flows, and runbooks without editing core code.
-- [ ] **S03: Priority vertical packaging** `risk:medium` `depends:[S01,S02]`
+- [x] **S03: Priority vertical packaging** `risk:medium` `depends:[S01,S02]`
   > After this: `dental`, `med_spa`, and `real_estate` are the explicit active wedge in prompts/config/docs, and secondary providers/wedges are positioned honestly.
 - [ ] **S04: Railway production proof** `risk:high` `depends:[S01,S02,S03]`
   > After this: the assembled system is proven on Railway for the sanctioned tenant flow with documented deploy, smoke, diagnostic, and rollback evidence.

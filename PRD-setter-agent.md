@@ -1,5 +1,7 @@
 # PRD: Setter / Appointment Booking Agent
 
+> **Historical context only.** This PRD captures an earlier broad setter vision and legacy wedge/provider language. The live M001 packaging/support contract is [`INDUSTRY_PROFILES.md`](INDUSTRY_PROFILES.md), and the concrete onboarding shape lives in `docs/internal/payloads/*.json`.
+
 **Product**: Setter Agent (AI Appointment Setter)
 **Price Point**: $2,000 – $3,500 / mo
 **Replaces**: Human setters ($3–5K/mo + commission)

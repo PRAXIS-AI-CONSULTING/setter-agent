@@ -25,30 +25,29 @@ Guidelines:
 - Validation: mapped
 - Notes: Final proof must run in the assembled environment, not only through isolated tests.
 
+## Validated
 
 ### R004 — The active commercial wedge is dental, med_spa, and real_estate
 - Class: differentiator
-- Status: active
+- Status: validated
 - Description: Setter M001 must package and present itself around dental, med_spa, and real_estate as the active industries, with prompts/config/docs aligned to that wedge.
 - Why it matters: Clear focus increases sales clarity and prevents product drift.
 - Source: user
 - Primary owning slice: M001/S03
 - Supporting slices: M001/S02, M001/S04
-- Validation: mapped
-- Notes: Existing coach/agency positioning is not active for M001.
+- Validation: validated by M001/S03
+- Notes: Proven on 2026-03-11 by passing `npm test -- --runInBand --runTestsByPath tests/priority-vertical-packaging.test.js tests/prompts.test.js tests/qualification-engine.test.js tests/scoring.test.js tests/operational-onboarding-support-pack.test.js` plus `bash scripts/verify-s01-runtime-truth.sh`, with `med_spa` registered as a first-class prompt and packaging/docs/config surfaces aligned to the `dental` / `med_spa` / `real_estate` wedge.
 
 ### R006 — Support tiers are stated honestly
 - Class: constraint
-- Status: active
+- Status: validated
 - Description: Secondary providers, legacy paths, and non-priority verticals must be documented honestly as supported-but-secondary or deferred, not implied as equally hardened.
 - Why it matters: Overpromising parity is the fastest way to create support debt and churn.
 - Source: user
 - Primary owning slice: M001/S03
 - Supporting slices: M001/S01
-- Validation: mapped
-- Notes: S01 retired the biggest deploy-surface lies around legacy webhook aliases and tenant-held provider secrets, but full support-tier positioning still belongs to S03.
-
-## Validated
+- Validation: validated by M001/S03
+- Notes: Proven on 2026-03-11 by the same S03 verification set, with `INDUSTRY_PROFILES.md` acting as the canonical support-tier contract and README/internal docs/reference config surfaces explicitly labeling secondary providers and migration-only legacy ingress.
 
 ### R003 — Railway deployment path is truthful and repeatable
 - Class: launchability
@@ -182,9 +181,9 @@ Guidelines:
 | R001 | primary-user-loop | active | M001/S04 | M001/S01, M001/S02, M001/S03 | mapped |
 | R002 | admin/support | validated | M001/S02 | M001/S01, M001/S04 | validated |
 | R003 | launchability | validated | M001/S01 | M001/S04 | validated |
-| R004 | differentiator | active | M001/S03 | M001/S02, M001/S04 | mapped |
+| R004 | differentiator | validated | M001/S03 | M001/S02, M001/S04 | validated |
 | R005 | failure-visibility | validated | M001/S01 | M001/S02, M001/S04 | validated |
-| R006 | constraint | active | M001/S03 | M001/S01 | mapped |
+| R006 | constraint | validated | M001/S03 | M001/S01 | validated |
 | R020 | differentiator | deferred | none | none | unmapped |
 | R021 | integration | deferred | none | none | unmapped |
 | R022 | admin/support | deferred | none | none | unmapped |
@@ -196,7 +195,7 @@ Guidelines:
 
 ## Coverage Summary
 
-- Active requirements: 3
-- Mapped to slices: 3
-- Validated: 3
+- Active requirements: 1
+- Mapped to slices: 1
+- Validated: 5
 - Unmapped active requirements: 0

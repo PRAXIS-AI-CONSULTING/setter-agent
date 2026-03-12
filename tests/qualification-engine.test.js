@@ -59,43 +59,28 @@ jest.mock("../src/workflows/conversation-state", () => {
   };
 });
 
-jest.mock("../src/prompts", () => ({
-  getPrompt: () => ({
-    systemPrompt: "prompt",
-    qualificationQuestions: [
-      { id: "q1", text: "Q1", extractField: "main_challenge" },
-      { id: "q2", text: "Q2", extractField: "timeline" },
-    ],
-    scoringLogic: {
-      hot: {
-        matchType: "all",
-        conditions: [
-          { field: "timeline", operator: "contains", values: ["now", "asap"] },
-          {
-            field: "investment_readiness",
-            operator: "contains",
-            values: ["yes", "ready"],
-          },
-        ],
-      },
-      warm: {
-        matchType: "any",
-        conditions: [{ field: "main_challenge", operator: "exists", value: true }],
-      },
-      cold: { matchType: "any", conditions: [] },
-    },
-    responseTemplates: {
-      greeting: "Hi {{lead_name}}",
-      bookingOffer: "Let's book",
-      bookingConfirmation: "Booked {{date}} {{time}} {{meeting_link}}",
-      nurture: "Nurture {{lead_name}}",
-      goodbye: "Bye",
-      fallback: "fallback",
-    },
-  }),
-}));
-
 const QualificationEngine = require("../src/workflows/qualification-engine");
+
+function createSlotBookingManager() {
+  return {
+    getAvailableSlots: jest.fn(async () => ({
+      slots: [
+        { index: 1, startTime: "2026-03-05T10:00:00.000Z", display: "Thu at 10" },
+      ],
+      presentationText: "1. Thu at 10",
+    })),
+    parseSlotSelection: jest.fn(async () => ({
+      index: 1,
+      startTime: "2026-03-05T10:00:00.000Z",
+    })),
+    createBooking: jest.fn(async () => ({
+      appointmentId: "appt-1",
+      scheduledAt: "2026-03-05T10:00:00.000Z",
+      meetingLink: "https://meet.example/1",
+    })),
+    getFallbackLink: jest.fn(() => "https://fallback.example"),
+  };
+}
 
 describe("QualificationEngine", () => {
   test("HOT score presents slots and books selected slot", async () => {
@@ -177,6 +162,79 @@ describe("QualificationEngine", () => {
     expect(response.action).toBe("reprompt_slot");
   });
 
+  describe("active wedge scoring seams", () => {
+    const baseConfig = {
+      openaiApiKey: "test-key",
+      company: {
+        name: "Setter Demo",
+        timezone: "America/Santiago",
+        owner_name: "Owner",
+      },
+      qualification: { max_questions: 4 },
+    };
+
+    test("dental hot leads still escalate into booking", async () => {
+      const engine = new QualificationEngine({
+        ...baseConfig,
+        industry: "dental",
+        bookingManager: createSlotBookingManager(),
+      });
+
+      const response = await engine.handleScoring("+56", {
+        id: "conv-dental",
+        leadData: { name: "Paula", email: "paula@test.com" },
+        qualificationData: {
+          timeline: "urgente esta semana",
+          service_interest: "implante dental",
+        },
+      });
+
+      expect(response.score.score).toBe("hot");
+      expect(response.action).toBe("present_slots");
+    });
+
+    test("med_spa hot leads use med-spa scoring instead of falling back to coaching", async () => {
+      const engine = new QualificationEngine({
+        ...baseConfig,
+        industry: "med_spa",
+        bookingManager: createSlotBookingManager(),
+      });
+
+      const response = await engine.handleScoring("+56", {
+        id: "conv-med-spa",
+        leadData: { name: "Vale", email: "vale@test.com" },
+        qualificationData: {
+          timeline: "tengo un evento este mes",
+          treatment_history: "sí, ya me lo hice",
+          treatment_interest: "botox",
+        },
+      });
+
+      expect(response.score.score).toBe("hot");
+      expect(response.action).toBe("present_slots");
+    });
+
+    test("real_estate hot leads still escalate into booking", async () => {
+      const engine = new QualificationEngine({
+        ...baseConfig,
+        industry: "real_estate",
+        bookingManager: createSlotBookingManager(),
+      });
+
+      const response = await engine.handleScoring("+56", {
+        id: "conv-real-estate",
+        leadData: { name: "Nico", email: "nico@test.com" },
+        qualificationData: {
+          financing_status: "crédito preaprobado",
+          timeline: "necesito cerrar este mes",
+        },
+      });
+
+      expect(response.score.score).toBe("hot");
+      expect(response.action).toBe("present_slots");
+    });
+  });
+
   test("extractQualificationData returns empty object on GPT failure", async () => {
     const openaiClient = {
       chat: {
@@ -211,7 +269,7 @@ describe("QualificationEngine", () => {
       chat: {
         completions: {
           create: jest.fn(async () => ({
-            choices: [{ message: { content: '{"main_challenge":"x"}' } }],
+            choices: [{ message: { content: '{"current_revenue":"20k"}' } }],
           })),
         },
       },

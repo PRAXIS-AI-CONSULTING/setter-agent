@@ -1,34 +1,51 @@
-# Speed-to-Lead Agent - System Prompts
+# Setter Agent Prompt Packs
 
-This directory contains GPT system prompt templates by industry.
+This directory contains the runtime prompt packs used by Setter's qualification flow.
+
+## Canonical packaging contract
+
+The live packaging boundary is documented in [`../../INDUSTRY_PROFILES.md`](../../INDUSTRY_PROFILES.md).
+Use that file as the authoritative source for:
+
+- the active wedge: `dental`, `med_spa`, `real_estate`
+- the sanctioned primary stack: Meta + HubSpot + Calendly
+- which wedges/providers are secondary or legacy/reference-only
+
+## Active runtime wedge
+
+These prompt packs are the first-class runtime choices for M001:
+
+- `dental`
+- `med_spa`
+- `real_estate`
+
+Each pack exports:
+
+- `systemPrompt`
+- `qualificationQuestions`
+- `scoringLogic`
+- `responseTemplates`
+
+## Additional prompt packs in this repo
+
+These remain available in code, but they are not the primary M001 package contract:
+
+- `insurance`
+- `home_services`
+- `consulting`
+
+Legacy/default packs still present for backward compatibility:
+
+- `coaching`
+- `agency`
+- `high_ticket`
 
 ## Usage
 
-Load the appropriate prompt based on `client-config.json`:
-
 ```javascript
 const prompts = require("./prompts");
-const config = require("../config/client-config.json");
 
-const systemPrompt = prompts.getPrompt(config.company.industry, config);
+const promptConfig = prompts.getPrompt(config.company.industry, config);
 ```
 
-## Available Industries
-
-- `dental` - Dental practices
-- `real_estate` - Real estate agents/investors
-- `insurance` - Insurance agencies
-- `consulting` - Business coaches/consultants
-- `home_services` - Contractors, HVAC, plumbers, solar
-- `generic` - Fallback for any industry
-
-## Customization
-
-Each prompt template supports these variables:
-
-- `{{company_name}}` - Client company name
-- `{{agent_name}}` - AI agent persona name
-- `{{language}}` - Response language
-- `{{questions}}` - Qualification questions from config
-- `{{scoring_criteria}}` - What makes a lead HOT/WARM/COLD
-- `{{booking_link}}` - Calendar booking URL
+`listIndustries()` returns the prompt registry keys, and `getPrompt(...)` compiles the selected pack with the current company, booking, and language tokens.

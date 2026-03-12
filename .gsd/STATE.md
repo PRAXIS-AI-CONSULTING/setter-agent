@@ -2,11 +2,11 @@
 
 **Active Milestone:** M001 — Production-ready delivery foundation
 **Active Slice:** S03 — Priority vertical packaging
-**Active Task:** Pending reassessment / planning
-**Phase:** S02 is closed. The internal onboarding and support pack is complete, R002 is validated, and the next milestone risk is aligning active-wedge and support-tier truth across the remaining product surface.
-**Slice Branch:** gsd/M001/S02
+**Active Task:** Complete — ready to move to S04
+**Phase:** S03 is complete. Internal operator docs now route through `INDUSTRY_PROFILES.md`, the full packaging/runtime/operator verification set is green, and the slice closes on one honest Meta + HubSpot + Calendly package boundary for `dental`, `med_spa`, and `real_estate`.
+**Slice Branch:** gsd/M001/S03
 **Active Workspace:** /home/alonso/projects/setter-agent
-**Next Action:** Start S03 and lock `dental`, `med_spa`, and `real_estate` as the explicit active wedge while documenting secondary providers/legacy paths honestly.
+**Next Action:** Start S04 planning/execution to prove the assembled Railway golden path with real tenant credentials using the now-locked S01/S02/S03 runtime, operator, and packaging contracts.
 **Last Updated:** 2026-03-11
 **Requirements Status:** 3 active · 3 validated · 4 deferred · 4 out of scope
 
@@ -29,6 +29,10 @@
 - D015: The tenant admin helper emits structured redacted JSON for both success and failure so support handoffs stay machine-readable and shareable
 - D016: Canonical onboarding payloads stay pinned to Meta + HubSpot + Calendly, with Calendly credentials remaining tenant-held inside `config.booking` until the runtime contract changes
 - D017: Supported operator proof runs through the helper, smoke script, `/health`, and `/admin/runtime/diagnostics`; raw tenant detail and archive-only stats/history are context only
+- D018: S03 proof uses a packaging contract suite plus focused prompt/qualification/scoring regressions
+- D019: `INDUSTRY_PROFILES.md` will be the authoritative support-tier surface for active wedge vs secondary vs migration-only positioning
+- D020: Active-wedge qualification and scoring specialization stays inside registered prompt packs instead of branching the engines
+- D021: `INDUSTRY_PROFILES.md` is the live package boundary; `config/client-config*.json` and `PRD-setter-agent.md` are reference-only or historical surfaces
 
 ## Blockers
 

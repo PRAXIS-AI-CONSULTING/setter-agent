@@ -1,3 +1,4 @@
+const { getPrompt } = require("../src/prompts");
 const { scoreLead, evaluateCondition, getPriority, getSLA } = require("../src/scoring/engine");
 
 describe("scoring engine", () => {
@@ -122,6 +123,45 @@ describe("scoring engine", () => {
     );
     // If no values to check against, nothing matches, so not_contains is true
     expect(result).toBe(true);
+  });
+
+  describe("active wedge scoring logic", () => {
+    test("dental prompt logic keeps urgent implant leads HOT", () => {
+      const result = scoreLead(
+        {
+          timeline: "urgente esta semana",
+          service_interest: "implante dental",
+        },
+        getPrompt("dental").scoringLogic,
+      );
+
+      expect(result.score).toBe("hot");
+    });
+
+    test("med_spa prompt logic treats event-driven repeat-treatment leads as HOT", () => {
+      const result = scoreLead(
+        {
+          timeline: "tengo un evento este mes",
+          treatment_history: "sí, ya me lo hice",
+          treatment_interest: "botox",
+        },
+        getPrompt("med_spa").scoringLogic,
+      );
+
+      expect(result.score).toBe("hot");
+    });
+
+    test("real_estate prompt logic keeps preapproved buyers HOT", () => {
+      const result = scoreLead(
+        {
+          financing_status: "crédito preaprobado",
+          timeline: "necesito cerrar este mes",
+        },
+        getPrompt("real_estate").scoringLogic,
+      );
+
+      expect(result.score).toBe("hot");
+    });
   });
 
   test("maps priority and SLA", () => {

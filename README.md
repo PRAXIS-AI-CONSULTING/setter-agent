@@ -1,6 +1,24 @@
 # Setter Agent
 
-Multi-tenant AI appointment setter for WhatsApp, SMS, Facebook, and form lead intake.
+Multi-tenant AI appointment setter. The active M001 package is `dental`, `med_spa`, and `real_estate` on Meta + HubSpot + Calendly.
+
+## Packaging Contract
+
+For the authoritative support-tier and packaging boundary, read [`INDUSTRY_PROFILES.md`](INDUSTRY_PROFILES.md) first.
+
+That document is the repo-level source of truth for:
+
+- the active wedge: `dental`, `med_spa`, `real_estate`
+- the sanctioned primary stack: Meta + HubSpot + Calendly
+- supported-but-secondary providers and wedges
+- migration-only legacy ingress and historical/reference-only surfaces
+
+The checked-in S02 payload pack mirrors that contract:
+
+- [`docs/internal/payloads/tenant-dental.json`](docs/internal/payloads/tenant-dental.json)
+- [`docs/internal/payloads/tenant-med_spa.json`](docs/internal/payloads/tenant-med_spa.json)
+- [`docs/internal/payloads/tenant-real_estate.json`](docs/internal/payloads/tenant-real_estate.json)
+- [`docs/internal/payloads/tenant-golden-path.json`](docs/internal/payloads/tenant-golden-path.json)
 
 ## Runtime Truth
 
@@ -22,6 +40,9 @@ cp config/client-config.example.json config/client-config.json
 docker-compose up --build
 curl http://localhost:3000/health
 ```
+
+`config/client-config*.json` is a local reference-only shape sample.
+For real tenant onboarding and support packaging, start from the payload pack linked above and the contract in [`INDUSTRY_PROFILES.md`](INDUSTRY_PROFILES.md).
 
 Production deployment guidance lives in [`docs/railway-runbook.md`](docs/railway-runbook.md).
 
@@ -46,17 +67,22 @@ Use [`config/.env.example`](config/.env.example) as the checked-in source of tru
 
 Do **not** treat provider credentials as deploy-wide Railway env. Store them per tenant in tenant `config` / `secrets` (via the admin API or direct tenant management) instead.
 
-Examples of tenant-held values:
+Examples of tenant-held values for the active package:
 
 - `form_webhook_secret`
 - `whatsapp_*` / Meta signing secrets
-- `twilio_*`
-- `hubspot_*`, `pipedrive_*`, `ghl_*`
-- `calendly_*`, `calcom_*`
+- `hubspot_*`
+- `calendly_*`
 - SMTP notification credentials
 - tenant-specific `openai_api_key`
 
-That separation keeps the Railway service contract small and honest while still supporting different providers per tenant.
+Secondary or migration-era values can still exist per tenant, but they are not the primary M001 package:
+
+- `twilio_*`
+- `pipedrive_*`, `ghl_*`
+- `calcom_*`
+
+That separation keeps the Railway service contract small and honest while still supporting different providers per tenant without pretending they all have equal packaging/support status.
 
 ## Operator Checks
 
@@ -99,7 +125,7 @@ Notes:
 
 ## Internal Operator Pack
 
-Use the checked-in operator pack when onboarding or supporting a tenant on the sanctioned internal path:
+Use the checked-in operator pack when onboarding or supporting a tenant on the sanctioned internal path defined in [`INDUSTRY_PROFILES.md`](INDUSTRY_PROFILES.md):
 
 - Checklist: [`docs/internal-onboarding-checklist.md`](docs/internal-onboarding-checklist.md)
 - Lifecycle runbook: [`docs/internal-ops-runbook.md`](docs/internal-ops-runbook.md)
@@ -139,11 +165,16 @@ curl -X POST http://localhost:3000/admin/tenants \
     "slug": "acme-dental",
     "name": "Acme Dental",
     "config": {
-      "company": { "name": "Acme Dental" },
-      "messaging": { "twilio": { "from": "+15551234567" } }
+      "company": { "name": "Acme Dental", "industry": "dental" },
+      "messaging": { "whatsapp_provider": "meta" },
+      "crm": { "provider": "hubspot", "pipeline": "new-patient-intake" },
+      "booking": { "provider": "calendly" }
     },
     "secrets": {
-      "form_webhook_secret": "tenant-form-webhook-secret"
+      "form_webhook_secret": "tenant-form-webhook-secret",
+      "whatsapp_api_key": "tenant-meta-whatsapp-api-key",
+      "hubspot_api_key": "tenant-hubspot-private-app-token",
+      "meta_app_secret": "tenant-meta-app-secret"
     }
   }'
 ```

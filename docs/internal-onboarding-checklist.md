@@ -1,5 +1,9 @@
 # Internal Onboarding Checklist
 
+Start with `INDUSTRY_PROFILES.md` for the repo-level packaging contract.
+The active M001 package for this operator pack is **Meta + HubSpot + Calendly** for `dental`, `med_spa`, and `real_estate`.
+Anything outside that boundary is supported-but-secondary, custom, or migration-only work and should not be presented as equal to the default pack.
+
 Use this checklist when onboarding a tenant onto the **sanctioned internal stack: Meta + HubSpot + Calendly**.
 
 Supported checked-in starters:
@@ -20,7 +24,8 @@ export ADMIN_API_KEY=replace-with-admin-api-key
 ```
 
 Rules before you touch a tenant:
-- Do not promise parity for secondary providers or non-active wedges. This pack is for Meta + HubSpot + Calendly only.
+- Do not promise parity for supported-but-secondary providers or non-active wedges. This pack is for Meta + HubSpot + Calendly only.
+- Unscoped `/webhook/*` aliases are migration-only legacy ingress. Do not use them as onboarding proof.
 - Do not share raw tenant detail from `GET /admin/tenants/:id` in handoffs or support threads.
 - Do not send a partial nested PUT for `config` or `secrets`; use the helper so every update is a full-object update.
 

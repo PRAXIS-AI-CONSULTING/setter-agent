@@ -1,16 +1,22 @@
 # Internal Ops Runbook
 
+Start with `INDUSTRY_PROFILES.md` for the repo-level packaging contract.
+The active M001 package for this runbook is **Meta + HubSpot + Calendly** for `dental`, `med_spa`, and `real_estate`.
+Anything outside that boundary is supported-but-secondary, custom, or migration-only work and should not be presented as equal to the default pack.
+
 This is the canonical internal lifecycle procedure for tenant create, update, smoke, support, rollback, and deactivate flows.
 
 ## Scope
 
 This runbook is intentionally narrow:
-- supported provider path: **Meta + HubSpot + Calendly**
-- supported wedges: `dental`, `med_spa`, `real_estate`
+- packaging contract: `INDUSTRY_PROFILES.md`
+- active M001 provider path: **Meta + HubSpot + Calendly**
+- active M001 wedges: `dental`, `med_spa`, `real_estate`
 - sanctioned helper: `scripts/admin/manage-tenant.js`
 - sanctioned proof surfaces: `bash scripts/test-webhook.sh`, `GET /health`, `GET /admin/runtime/diagnostics`
+- legacy ingress boundary: unscoped `/webhook/*` aliases are migration-only and are not proof for this pack
 
-Do not overstate Twilio, Pipedrive, GoHighLevel, Cal.com, or old coaching/generic wedge parity from this pack.
+Do not overstate supported-but-secondary Twilio, Pipedrive, GoHighLevel, Cal.com, or old coaching/generic wedge parity from this pack.
 
 ## Required Inputs
 
