@@ -39,7 +39,7 @@
 
 ## Tasks
 
-- [ ] **T01: Lock S04 with a Railway proof-pack contract suite** `est:45m`
+- [x] **T01: Lock S04 with a Railway proof-pack contract suite** `est:45m`
   - Why: R001 still has no executable boundary for the proof pack, so the first step is to freeze the exact docs, artifacts, and evidence rules this slice must satisfy.
   - Files: `tests/railway-production-proof-pack.test.js`, `tests/helpers/railway-production-proof-pack-fixtures.js`
   - Do: Add a failing Jest suite and minimal fixtures that assert the required checklist file, live-proof patch, stable artifact bundle files, sanctioned helper/runtime references, provider-confirmation language, restart/rollback steps, blocked-state wording, and tenant-safe redaction expectations.

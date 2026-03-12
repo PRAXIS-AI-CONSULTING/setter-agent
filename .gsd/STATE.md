@@ -2,11 +2,11 @@
 
 **Active Milestone:** M001 — Production-ready delivery foundation
 **Active Slice:** S04 — Railway production proof
-**Active Task:** T01 planning complete — ready to lock the proof-pack contract suite
-**Phase:** S04 is planned. The slice now has a five-task path: freeze the Railway proof-pack contract, publish the live-proof checklist and tenant patch, create a stable blocker-safe artifact bundle with a verifier, wire all repo docs to that proof path, then execute the real Railway proof run or capture the exact live blocker truthfully.
+**Active Task:** T01 complete — failing proof-pack contract suite is in place; next up is T02 checklist + live-proof patch
+**Phase:** S04 execution has started. The Railway proof-pack contract is now frozen in Jest and intentionally red on the missing checklist, live-proof patch, stable artifact bundle, verifier, and repo doc wiring. The remaining path is to publish the checklist/patch, create the blocker-safe artifact bundle and verifier, wire the docs, then execute the real Railway proof run or record the exact live blocker truthfully.
 **Slice Branch:** gsd/M001/S04
 **Active Workspace:** /home/alonso/projects/setter-agent
-**Next Action:** Execute T01 by adding `tests/railway-production-proof-pack.test.js` and its fixtures as the failing proof boundary for R001.
+**Next Action:** Execute T02 by publishing `docs/internal-railway-proof-checklist.md` and `docs/internal/payloads/tenant-railway-proof-patch.json`, then rerun `tests/railway-production-proof-pack.test.js` to confirm the failures collapse onto the remaining bundle/doc gaps.
 **Last Updated:** 2026-03-12
 **Requirements Status:** 1 active · 5 validated · 4 deferred · 4 out of scope
 
