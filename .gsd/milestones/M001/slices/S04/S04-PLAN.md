@@ -45,7 +45,7 @@
   - Do: Add a failing Jest suite and minimal fixtures that assert the required checklist file, live-proof patch, stable artifact bundle files, sanctioned helper/runtime references, provider-confirmation language, restart/rollback steps, blocked-state wording, and tenant-safe redaction expectations.
   - Verify: `npm test -- --runInBand --runTestsByPath tests/railway-production-proof-pack.test.js || true`
   - Done when: the new suite names the exact S04 proof contract and fails against the current repo because the proof pack assets and wiring do not exist yet.
-- [ ] **T02: Publish the Railway proof checklist and live-proof tenant patch** `est:45m`
+- [x] **T02: Publish the Railway proof checklist and live-proof tenant patch** `est:45m`
   - Why: Operators need one sanctioned path from S02 onboarding into S04 live proof, including the extra tenant-held inputs required for real WhatsApp + HubSpot + Calendly verification.
   - Files: `docs/internal-railway-proof-checklist.md`, `docs/internal/payloads/tenant-railway-proof-patch.json`, `tests/railway-production-proof-pack.test.js`
   - Do: Write the internal Railway proof checklist around the real `manage-tenant.js` + `test-webhook.sh` + `/health` + `/admin/runtime/diagnostics` flow, add a tenant-safe live-proof patch file for the extra proof-only secrets/config, and document the restart/rollback/provider-confirmation rules without broadening support beyond the packaged wedge.

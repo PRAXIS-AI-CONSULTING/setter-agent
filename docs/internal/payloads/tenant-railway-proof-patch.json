@@ -1,0 +1,17 @@
+{
+  "config": {
+    "messaging": {
+      "whatsapp_provider": "meta"
+    },
+    "crm": {
+      "provider": "hubspot"
+    },
+    "booking": {
+      "provider": "calendly"
+    }
+  },
+  "secrets": {
+    "whatsapp_webhook_verify_token": "replace-with-whatsapp-webhook-verify-token",
+    "calendly_webhook_signing_key": "replace-with-calendly-webhook-signing-key"
+  }
+}
