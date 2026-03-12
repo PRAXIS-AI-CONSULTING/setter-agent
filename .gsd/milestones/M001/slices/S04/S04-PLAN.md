@@ -57,7 +57,7 @@
   - Do: Create the stable artifact bundle with tenant-safe blocked placeholders for each required file, encode the mandatory summary keywords and blocker semantics, and add a verifier script that fails on missing files, missing sanctioned references, or obvious secret/PII leakage.
   - Verify: `bash scripts/verify-s04-railway-proof-pack.sh || true`
   - Done when: the stable bundle exists, the verifier can inspect it, and the remaining failures point only at repo doc/test wiring or live execution gaps rather than missing artifact structure.
-- [ ] **T04: Wire the proof contract through Railway and operator docs** `est:45m`
+- [x] **T04: Wire the proof contract through Railway and operator docs** `est:45m`
   - Why: The proof pack is only real if README, Railway, onboarding, ops, and troubleshooting docs all point to the same checklist, verifier, rollback path, and artifact bundle.
   - Files: `README.md`, `docs/railway-runbook.md`, `docs/internal-onboarding-checklist.md`, `docs/internal-ops-runbook.md`, `docs/internal-troubleshooting-matrix.md`, `tests/railway-production-proof-pack.test.js`, `scripts/verify-s04-railway-proof-pack.sh`
   - Do: Update repo docs so live proof always routes through the new checklist, patch, artifact path, verifier, restart/re-smoke step, rollback evidence step, and explicit blocked-state handling, then tighten the contract test/verifier until the static proof-pack surface is green.

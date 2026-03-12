@@ -2,11 +2,11 @@
 
 **Active Milestone:** M001 — Production-ready delivery foundation
 **Active Slice:** S04 — Railway production proof
-**Active Task:** T03 complete — the stable `artifacts/railway-proof/latest/` bundle and `scripts/verify-s04-railway-proof-pack.sh` now exist; next up is T04 repo-doc wiring
-**Phase:** S04 now has a real blocked-safe proof bundle and a fast verifier that shares the same file/keyword/redaction contract as the Jest suite. The bundle surface is green, `bash scripts/verify-s04-railway-proof-pack.sh` passes, `bash scripts/verify-s01-runtime-truth.sh` still passes, and the only remaining S04 contract failure is repo-doc wiring that still needs to point README/runbooks at the proof pack before the live Railway run.
+**Active Task:** T04 complete — README, Railway, onboarding, ops, and troubleshooting docs now route to the S04 proof pack, and the fast verifier enforces the same doc wiring as the Jest suite; next up is T05 live Railway execution or a refreshed truthful blocker bundle
+**Phase:** S04 static proof-pack work is now green end-to-end. `npm test -- --runInBand --runTestsByPath tests/railway-production-proof-pack.test.js`, `bash scripts/verify-s04-railway-proof-pack.sh`, and `bash scripts/verify-s01-runtime-truth.sh` all pass, and the remaining slice work is the real Railway proof run or an updated blocker bundle tied to live access/credentials.
 **Slice Branch:** gsd/M001/S04
 **Active Workspace:** /home/alonso/projects/setter-agent
-**Next Action:** Execute T04 by wiring README plus Railway/operator docs to `docs/internal-railway-proof-checklist.md`, `artifacts/railway-proof/latest/`, and `bash scripts/verify-s04-railway-proof-pack.sh`, then rerun the S04 contract suite until the static proof-pack surface is fully green.
+**Next Action:** Execute T05 by following `docs/internal-railway-proof-checklist.md` against a real Railway tenant, then overwrite `artifacts/railway-proof/latest/` with real proof evidence or the exact missing live prerequisite and rerun the full S04 verification set.
 **Last Updated:** 2026-03-12
 **Requirements Status:** 1 active · 5 validated · 4 deferred · 4 out of scope
 
@@ -38,6 +38,7 @@
 - D024: S04 proof artifacts live at `artifacts/railway-proof/latest/` with one canonical required-file set
 - D025: S04 only counts as success with provider-side WhatsApp + HubSpot + Calendly confirmation plus Railway restart/re-smoke evidence; otherwise it records an explicit blocker
 - D026: S04 live proof uses a starter-first, tenant-held patch for proof-only verification inputs; deploy-wide fallbacks stay compatibility-only
+- D028: README, Railway, onboarding, ops, troubleshooting, and the fast verifier now enforce one shared proof-pack path into the checklist, stable bundle, and verifier
 
 ## Blockers
 

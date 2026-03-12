@@ -161,6 +161,20 @@ Default rollback order:
 
 If the issue is broader than one tenant, treat it as a runtime incident and follow runtime truth first instead of editing tenants blindly.
 
+## Railway Production Proof Escalation
+
+Use the S04 proof pack when an operator needs a shareable Railway production proof rather than a normal onboarding/support smoke:
+
+- checklist: `docs/internal-railway-proof-checklist.md`
+- artifact bundle: `artifacts/railway-proof/latest/`
+- verifier: `bash scripts/verify-s04-railway-proof-pack.sh`
+
+Keep the proof claim inside the packaged wedge only: `dental`, `med_spa`, and `real_estate` on Meta + HubSpot + Calendly. Do not broaden the claim to Twilio, Pipedrive, GoHighLevel, Cal.com, or old coaching/generic wedges.
+
+A `200` smoke response is not enough by itself. The proof stays blocked until WhatsApp, HubSpot, and Calendly are confirmed on the provider side, Railway is restarted and re-smoked with a fresh request id, and the bundle records whether rollback was needed plus the final rollback result.
+
+If Railway access, tenant-held live secrets, or provider-side confirmation access is missing, keep `artifacts/railway-proof/latest/summary.md` in a blocked state with the exact missing live prerequisite.
+
 ## Support Surfaces: What Counts and What Does Not
 
 Supported proof surfaces:

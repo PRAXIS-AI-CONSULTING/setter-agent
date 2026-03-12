@@ -30,6 +30,8 @@ Do **not** treat `GET /admin/tenants/:id/stats` or other archive-only read model
 | Support asks for proof from historical counters | `GET /health` | `GET /admin/runtime/diagnostics` | Push back. `GET /admin/tenants/:id/stats` and other archive-only views are context, not proof of current runtime health. |
 | A handoff thread is about to include the full tenant object | Stop | replace with redacted helper output + health/diagnostics summary | Raw tenant detail from `GET /admin/tenants/:id` is unsafe for support handoffs because it can expose secrets or misleading config snapshots. |
 | A request is to debug secondary provider behavior | Confirm the tenant is on Meta + HubSpot + Calendly | if not, clarify support boundary | This pack does not claim hardened parity for Twilio, Pipedrive, GoHighLevel, Cal.com, or old coaching/generic wedges. |
+| A stakeholder asks for a shareable Railway production proof | `docs/internal-railway-proof-checklist.md` | `artifacts/railway-proof/latest/summary.md` and `bash scripts/verify-s04-railway-proof-pack.sh` | Route the work through the proof pack. A `200` smoke response alone is not enough; require provider-side WhatsApp, HubSpot, and Calendly confirmation plus restart/re-smoke and rollback evidence. |
+| The Railway proof cannot start or finish because live access is missing | `artifacts/railway-proof/latest/summary.md` | `docs/internal-railway-proof-checklist.md` | Keep the proof bundle blocked, name the exact missing live prerequisite, and do not broaden the support claim beyond the packaged wedge. |
 
 ## Supported Commands
 

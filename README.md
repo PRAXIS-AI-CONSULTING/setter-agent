@@ -130,6 +130,7 @@ Use the checked-in operator pack when onboarding or supporting a tenant on the s
 - Checklist: [`docs/internal-onboarding-checklist.md`](docs/internal-onboarding-checklist.md)
 - Lifecycle runbook: [`docs/internal-ops-runbook.md`](docs/internal-ops-runbook.md)
 - Troubleshooting matrix: [`docs/internal-troubleshooting-matrix.md`](docs/internal-troubleshooting-matrix.md)
+- Railway proof checklist: [`docs/internal-railway-proof-checklist.md`](docs/internal-railway-proof-checklist.md)
 - Safe admin helper: [`scripts/admin/manage-tenant.js`](scripts/admin/manage-tenant.js)
 - Payload starters:
   - [`docs/internal/payloads/tenant-golden-path.json`](docs/internal/payloads/tenant-golden-path.json)
@@ -194,6 +195,19 @@ After each deploy:
 3. `bash scripts/test-webhook.sh --url https://<your-app> --tenant <slug> --secret <tenant-form-webhook-secret>`
 
 For full deploy, rollback, and support guidance, use [`docs/railway-runbook.md`](docs/railway-runbook.md).
+
+## Railway Production Proof Pack
+
+When a stakeholder asks for a real Railway production proof instead of a basic smoke, route the work through one checked-in path only:
+
+- Checklist: [`docs/internal-railway-proof-checklist.md`](docs/internal-railway-proof-checklist.md)
+- Stable artifact bundle: [`artifacts/railway-proof/latest/`](artifacts/railway-proof/latest/)
+- Fast verifier: `bash scripts/verify-s04-railway-proof-pack.sh`
+
+Success requires more than a `200` from `POST /webhook/:tenantSlug/form`.
+A truthful proof also requires provider-side confirmation for WhatsApp, HubSpot, and Calendly, plus Railway restart/re-smoke evidence with a fresh request id and explicit rollback evidence or a clear statement that rollback was not needed.
+
+If Railway access, tenant-held live secrets, or provider-side confirmation access is missing, leave `artifacts/railway-proof/latest/summary.md` in a blocked state that names the missing live prerequisite instead of writing ad hoc proof notes.
 
 ## Legacy Route Compatibility
 

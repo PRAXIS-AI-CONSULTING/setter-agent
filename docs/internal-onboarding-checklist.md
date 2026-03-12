@@ -112,7 +112,19 @@ A clean onboarding handoff should include:
 
 Do **not** paste raw tenant detail from `GET /admin/tenants/:id` into the handoff.
 
-## 8) If you need to change or deactivate the tenant
+## 8) Escalate to the Railway proof pack for live production evidence
+
+If onboarding now needs a real Railway production proof, stop writing ad hoc notes and route the work through the checked-in proof pack:
+
+- checklist: `docs/internal-railway-proof-checklist.md`
+- artifact bundle: `artifacts/railway-proof/latest/`
+- verifier: `bash scripts/verify-s04-railway-proof-pack.sh`
+
+Use the proof pack only for the packaged wedge (`dental`, `med_spa`, `real_estate`) on Meta + HubSpot + Calendly. A `200` smoke response alone is not production proof; the live checklist requires provider-side WhatsApp, HubSpot, and Calendly confirmation plus Railway restart/re-smoke and rollback evidence.
+
+If Railway access, tenant-held live secrets, or provider-side confirmation access is missing, leave the bundle blocked and name the missing live prerequisite in `artifacts/railway-proof/latest/summary.md`.
+
+## 9) If you need to change or deactivate the tenant
 
 - Update path: go to `docs/internal-ops-runbook.md`
 - Troubleshooting path: go to `docs/internal-troubleshooting-matrix.md`

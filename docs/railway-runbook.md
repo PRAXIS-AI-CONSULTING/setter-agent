@@ -116,6 +116,18 @@ Expected assertions:
 
 Use `bash scripts/test-webhook.sh --dry-run --tenant acme-dental --url https://<your-app>` if you want to inspect the exact request target first.
 
+## S04 Railway Production Proof Pack
+
+Use the checked-in proof pack when the job is a real Railway production proof, not just a post-deploy smoke:
+
+- canonical checklist: [`docs/internal-railway-proof-checklist.md`](../docs/internal-railway-proof-checklist.md)
+- stable artifact bundle: `artifacts/railway-proof/latest/`
+- fast verifier: `bash scripts/verify-s04-railway-proof-pack.sh`
+
+A `200` from `POST /webhook/:tenantSlug/form` is not enough by itself. Real proof requires provider-side confirmation for WhatsApp, HubSpot, and Calendly, then a Railway restart and re-smoke with a fresh request id.
+
+Record the proof outcome in `artifacts/railway-proof/latest/summary.md` and `artifacts/railway-proof/latest/proof-timeline.md`. If the live run degrades the tenant or runtime, record rollback evidence there too. If Railway access, tenant-held live secrets, or provider-side confirmation access is missing, leave the bundle blocked and name the exact missing live prerequisite instead of claiming success.
+
 ## Rollback Guidance
 
 Default rollback path:

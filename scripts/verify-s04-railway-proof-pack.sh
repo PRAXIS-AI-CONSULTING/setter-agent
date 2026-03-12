@@ -10,6 +10,7 @@ const path = require('path');
 const {
   BLOCKED_STATE_PATTERNS,
   DISALLOWED_ARTIFACT_PATTERNS,
+  REPO_DOC_CONTRACTS,
   REQUIRED_JSON_BUNDLE_FILES,
   REQUIRED_PROOF_BUNDLE_FILES,
   REQUIRED_SUMMARY_CHECKS,
@@ -36,6 +37,17 @@ function readArtifact(relativeFileName) {
   }
 
   pass(`artifacts/railway-proof/latest/${relativeFileName} exists`);
+  return fs.readFileSync(absolutePath, 'utf8');
+}
+
+function readRepoDoc(relativePath) {
+  const absolutePath = path.join(process.cwd(), relativePath);
+  if (!fs.existsSync(absolutePath)) {
+    fail(`missing ${relativePath}`);
+    return null;
+  }
+
+  pass(`${relativePath} exists`);
   return fs.readFileSync(absolutePath, 'utf8');
 }
 
@@ -177,6 +189,13 @@ for (const [relativeFileName, contents] of Object.entries(artifactContents)) {
     }
   }
   pass(`${relativeFileName} passed redaction checks`);
+}
+
+for (const contract of REPO_DOC_CONTRACTS) {
+  const contents = readRepoDoc(contract.relativePath);
+  if (contents) {
+    checkPatterns(contents, contract.checks, contract.relativePath);
+  }
 }
 
 if (failures.length > 0) {

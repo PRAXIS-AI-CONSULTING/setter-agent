@@ -184,6 +184,18 @@ const REPO_DOC_CONTRACTS = [
         label: "Calendly proof requirement",
         pattern: /calendly/i,
       },
+      {
+        label: "200 is not enough warning",
+        pattern: /200[\s\S]*(not enough|not production proof|truthful proof)/i,
+      },
+      {
+        label: "restart re-smoke guidance",
+        pattern: /restart[\s\S]*re-smoke|re-smoke[\s\S]*restart/i,
+      },
+      {
+        label: "blocked-state handoff wording",
+        pattern: /blocked|missing live prerequisite/i,
+      },
     ],
   },
   {
@@ -202,12 +214,32 @@ const REPO_DOC_CONTRACTS = [
         pattern: /scripts\/verify-s04-railway-proof-pack\.sh/i,
       },
       {
+        label: "provider-side WhatsApp requirement",
+        pattern: /provider-side[\s\S]*whatsapp|whatsapp/i,
+      },
+      {
+        label: "provider-side HubSpot requirement",
+        pattern: /provider-side[\s\S]*hubspot|hubspot/i,
+      },
+      {
+        label: "provider-side Calendly requirement",
+        pattern: /provider-side[\s\S]*calendly|calendly/i,
+      },
+      {
+        label: "200 is not enough warning",
+        pattern: /200[\s\S]*(not enough|not proof)/i,
+      },
+      {
         label: "restart re-smoke guidance",
         pattern: /restart[\s\S]*re-smoke|re-smoke[\s\S]*restart/i,
       },
       {
         label: "rollback evidence guidance",
         pattern: /rollback/i,
+      },
+      {
+        label: "blocked-state wording",
+        pattern: /blocked|missing live prerequisite/i,
       },
     ],
   },
@@ -226,6 +258,22 @@ const REPO_DOC_CONTRACTS = [
         label: "proof verifier command",
         pattern: /scripts\/verify-s04-railway-proof-pack\.sh/i,
       },
+      {
+        label: "packaged wedge boundary",
+        pattern: /dental[\s\S]*med_spa[\s\S]*real_estate/i,
+      },
+      {
+        label: "200 is not enough warning",
+        pattern: /200[\s\S]*(not enough|not production proof|alone)/i,
+      },
+      {
+        label: "restart re-smoke and rollback guidance",
+        pattern: /restart[\s\S]*re-smoke[\s\S]*rollback|rollback[\s\S]*restart[\s\S]*re-smoke/i,
+      },
+      {
+        label: "blocked-state wording",
+        pattern: /blocked|missing live prerequisite/i,
+      },
     ],
   },
   {
@@ -242,6 +290,22 @@ const REPO_DOC_CONTRACTS = [
       {
         label: "proof verifier command",
         pattern: /scripts\/verify-s04-railway-proof-pack\.sh/i,
+      },
+      {
+        label: "packaged wedge boundary",
+        pattern: /dental[\s\S]*med_spa[\s\S]*real_estate/i,
+      },
+      {
+        label: "200 is not enough warning",
+        pattern: /200[\s\S]*(not enough|not proof|blocked)/i,
+      },
+      {
+        label: "restart re-smoke guidance",
+        pattern: /restart[\s\S]*re-smoke|re-smoke[\s\S]*restart/i,
+      },
+      {
+        label: "rollback evidence guidance",
+        pattern: /rollback/i,
       },
       {
         label: "blocked-state wording",
@@ -263,6 +327,14 @@ const REPO_DOC_CONTRACTS = [
       {
         label: "proof verifier command",
         pattern: /scripts\/verify-s04-railway-proof-pack\.sh/i,
+      },
+      {
+        label: "200 is not enough warning",
+        pattern: /200[\s\S]*(not enough|not proof|alone)/i,
+      },
+      {
+        label: "restart re-smoke and rollback evidence guidance",
+        pattern: /restart[\s\S]*re-smoke[\s\S]*rollback|rollback[\s\S]*restart[\s\S]*re-smoke/i,
       },
       {
         label: "blocked-state wording",
