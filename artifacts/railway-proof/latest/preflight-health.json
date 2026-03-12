@@ -1,0 +1,10 @@
+{
+  "execution_status": "blocked",
+  "captured_via": "GET /health",
+  "request_url": "https://replace-with-railway-app/health",
+  "captured_at": "replace-with-iso8601-timestamp",
+  "http_status": "not-executed",
+  "ready": "not-executed",
+  "service": "replace-with-service-name",
+  "notes": "Not executed because a missing live prerequisite blocked the Railway proof pass before preflight health capture."
+}

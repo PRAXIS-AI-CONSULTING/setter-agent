@@ -2,11 +2,11 @@
 
 **Active Milestone:** M001 — Production-ready delivery foundation
 **Active Slice:** S04 — Railway production proof
-**Active Task:** T02 complete — Railway live-proof checklist and tenant-held patch are published; next up is T03 stable proof bundle + verifier
-**Phase:** S04 is partially closed. The checklist and live-proof patch now satisfy the contract suite, and the remaining red surface is narrowed to the missing `artifacts/railway-proof/latest/` bundle, `scripts/verify-s04-railway-proof-pack.sh`, and the repo-doc wiring that still points nowhere. The next path is to create the blocker-safe bundle/verifier, then wire README/runbooks to that proof pack before attempting the real Railway run.
+**Active Task:** T03 complete — the stable `artifacts/railway-proof/latest/` bundle and `scripts/verify-s04-railway-proof-pack.sh` now exist; next up is T04 repo-doc wiring
+**Phase:** S04 now has a real blocked-safe proof bundle and a fast verifier that shares the same file/keyword/redaction contract as the Jest suite. The bundle surface is green, `bash scripts/verify-s04-railway-proof-pack.sh` passes, `bash scripts/verify-s01-runtime-truth.sh` still passes, and the only remaining S04 contract failure is repo-doc wiring that still needs to point README/runbooks at the proof pack before the live Railway run.
 **Slice Branch:** gsd/M001/S04
 **Active Workspace:** /home/alonso/projects/setter-agent
-**Next Action:** Execute T03 by creating `artifacts/railway-proof/latest/` plus `scripts/verify-s04-railway-proof-pack.sh`, then rerun the S04 contract suite to confirm failures move from missing bundle structure to the remaining repo-doc wiring only.
+**Next Action:** Execute T04 by wiring README plus Railway/operator docs to `docs/internal-railway-proof-checklist.md`, `artifacts/railway-proof/latest/`, and `bash scripts/verify-s04-railway-proof-pack.sh`, then rerun the S04 contract suite until the static proof-pack surface is fully green.
 **Last Updated:** 2026-03-12
 **Requirements Status:** 1 active · 5 validated · 4 deferred · 4 out of scope
 

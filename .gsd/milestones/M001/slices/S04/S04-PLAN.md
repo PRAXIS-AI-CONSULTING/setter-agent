@@ -51,7 +51,7 @@
   - Do: Write the internal Railway proof checklist around the real `manage-tenant.js` + `test-webhook.sh` + `/health` + `/admin/runtime/diagnostics` flow, add a tenant-safe live-proof patch file for the extra proof-only secrets/config, and document the restart/rollback/provider-confirmation rules without broadening support beyond the packaged wedge.
   - Verify: `npm test -- --runInBand --runTestsByPath tests/railway-production-proof-pack.test.js || true`
   - Done when: the checklist and patch exist, route operators through the sanctioned proof path, and the remaining contract failures are limited to bundle/doc wiring that later tasks still need to close.
-- [ ] **T03: Create the stable Railway proof bundle and verifier** `est:1h`
+- [x] **T03: Create the stable Railway proof bundle and verifier** `est:1h`
   - Why: Future agents need one canonical place to inspect current proof state, and the repo needs an executable check that the bundle stays complete, redacted, and blocker-safe.
   - Files: `artifacts/railway-proof/latest/summary.md`, `artifacts/railway-proof/latest/deploy-context.json`, `artifacts/railway-proof/latest/preflight-health.json`, `artifacts/railway-proof/latest/preflight-runtime-diagnostics.json`, `artifacts/railway-proof/latest/smoke-transcript.txt`, `artifacts/railway-proof/latest/post-booking-runtime-diagnostics.json`, `artifacts/railway-proof/latest/proof-timeline.md`, `scripts/verify-s04-railway-proof-pack.sh`
   - Do: Create the stable artifact bundle with tenant-safe blocked placeholders for each required file, encode the mandatory summary keywords and blocker semantics, and add a verifier script that fails on missing files, missing sanctioned references, or obvious secret/PII leakage.

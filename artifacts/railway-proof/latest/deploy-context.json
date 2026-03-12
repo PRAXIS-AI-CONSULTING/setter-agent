@@ -1,0 +1,14 @@
+{
+  "execution_status": "blocked",
+  "proof_mode": "blocked-placeholder",
+  "tenant_slug": "replace-with-tenant-slug",
+  "tenant_id": "replace-with-tenant-id",
+  "wedge": "replace-with-dental-med_spa-or-real_estate",
+  "railway_project": "replace-with-railway-project",
+  "railway_environment": "replace-with-railway-environment",
+  "railway_deployment_reference": "replace-with-railway-deploy-or-restart-reference",
+  "railway_public_base_url": "https://replace-with-railway-app",
+  "captured_at": "replace-with-iso8601-timestamp",
+  "single_service_caveat": "Railway proof currently runs against the single-service deployment; re-check /health and /admin/runtime/diagnostics after every restart.",
+  "blocked_reason": "missing live prerequisite — replace with the exact missing prerequisite before claiming live proof"
+}

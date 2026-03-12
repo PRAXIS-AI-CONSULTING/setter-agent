@@ -1,0 +1,8 @@
+# Railway sanctioned smoke transcript placeholder
+
+command: bash scripts/test-webhook.sh --url https://replace-with-railway-app --tenant replace-with-tenant-slug --secret [REDACTED]
+execution status: not executed
+request id: replace-with-request-id
+x-tenant-slug=replace-with-tenant-slug
+expected provider confirmations: WhatsApp, HubSpot, Calendly
+notes: capture the exact sanctioned helper output here after the live smoke runs; do not paste raw tenant JSON, admin keys, provider tokens, unredacted webhook payloads, or full phone numbers.

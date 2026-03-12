@@ -1,0 +1,16 @@
+{
+  "execution_status": "blocked",
+  "captured_via": "GET /admin/runtime/diagnostics",
+  "request_url": "https://replace-with-railway-app/admin/runtime/diagnostics",
+  "auth": "X-Admin-Key: [REDACTED]",
+  "captured_at": "replace-with-iso8601-timestamp",
+  "tenant_slug": "replace-with-tenant-slug",
+  "booking_confirmation": "not-observed",
+  "provider_confirmation_status": {
+    "whatsapp": "blocked",
+    "hubspot": "blocked",
+    "calendly": "blocked"
+  },
+  "last_error": "replace-with-last-error-or-none",
+  "notes": "Replace with the redacted post-booking diagnostics snapshot after Calendly booking confirmation or keep this file blocked when the live prerequisite is still missing."
+}
