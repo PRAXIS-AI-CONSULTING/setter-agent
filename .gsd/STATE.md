@@ -2,11 +2,11 @@
 
 **Active Milestone:** M001 — Production-ready delivery foundation
 **Active Slice:** S04 — Railway production proof
-**Active Task:** T04 complete — README, Railway, onboarding, ops, and troubleshooting docs now route to the S04 proof pack, and the fast verifier enforces the same doc wiring as the Jest suite; next up is T05 live Railway execution or a refreshed truthful blocker bundle
-**Phase:** S04 static proof-pack work is now green end-to-end. `npm test -- --runInBand --runTestsByPath tests/railway-production-proof-pack.test.js`, `bash scripts/verify-s04-railway-proof-pack.sh`, and `bash scripts/verify-s01-runtime-truth.sh` all pass, and the remaining slice work is the real Railway proof run or an updated blocker bundle tied to live access/credentials.
+**Active Task:** T05 complete — the S04 bundle now contains a truthful live blocker captured from Railway: `/health` is up, but `/admin/runtime/diagnostics` returns `ADMIN_API_KEY not configured`, so the sanctioned proof flow cannot start
+**Phase:** S04 is complete as a repo deliverable. The proof pack, docs, tests, and verifier are all green, and the stable bundle now records the real operational blocker instead of a placeholder. Further progress is operational, not repository reconstruction.
 **Slice Branch:** gsd/M001/S04
 **Active Workspace:** /home/alonso/projects/setter-agent
-**Next Action:** Execute T05 by following `docs/internal-railway-proof-checklist.md` against a real Railway tenant, then overwrite `artifacts/railway-proof/latest/` with real proof evidence or the exact missing live prerequisite and rerun the full S04 verification set.
+**Next Action:** Configure `ADMIN_API_KEY` on the Railway `speed-to-lead` production service, then rerun the sanctioned T05 flow (`/admin/runtime/diagnostics` -> `scripts/admin/manage-tenant.js` -> `bash scripts/test-webhook.sh` -> provider confirmations -> restart/re-smoke -> rollback note) against the same stable bundle.
 **Last Updated:** 2026-03-12
 **Requirements Status:** 1 active · 5 validated · 4 deferred · 4 out of scope
 
@@ -42,5 +42,5 @@
 
 ## Blockers
 
-- Final R001 closure still depends on a real Railway deployment target and tenant-held live provider credentials for the packaged wedge.
-- Provider-side confirmation remains partly manual because the current runtime does not expose durable WhatsApp/HubSpot/Calendly success signals on its own.
+- The linked Railway production service `speed-to-lead` is missing `ADMIN_API_KEY`, so `GET /admin/runtime/diagnostics` returns `{"error":"ADMIN_API_KEY not configured"}` and the sanctioned T05 admin-helper proof path cannot start.
+- Provider-side WhatsApp, HubSpot, and Calendly confirmation remain unverified because the proof cannot reach a real tenant smoke/booking run until the Railway admin prerequisite is fixed.

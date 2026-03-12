@@ -2,25 +2,25 @@
 
 Execution status: blocked
 
-Reason: missing live prerequisite — replace with the exact Railway access, tenant-held secret, or provider-side confirmation gap before running live proof.
+Reason: missing live prerequisite — the Railway production service at `https://speed-to-lead-production-354d.up.railway.app` returns HTTP `500` with `{"error":"ADMIN_API_KEY not configured"}` on `GET /admin/runtime/diagnostics`, so the sanctioned `scripts/admin/manage-tenant.js` + `/admin/runtime/diagnostics` proof path cannot start truthfully.
 
-## Current proof boundary
+## Observed read-only evidence
 
-- Railway deployment / restart status: not executed; replace with the exact Railway deploy or restart reference after the live run.
-- Tenant slug: replace-with-tenant-slug
-- Form smoke evidence: not executed yet; when live proof runs, capture `bash scripts/test-webhook.sh` output with a fresh request id and `x-tenant-slug=replace-with-tenant-slug`.
-- WhatsApp provider confirmation: blocked until provider-side confirmation access is available and the real WhatsApp delivery is verified.
-- HubSpot provider confirmation: blocked until provider-side confirmation access is available and the CRM write is verified.
-- Calendly provider confirmation: blocked until provider-side confirmation access is available and the Calendly booking webhook is verified.
-- Booking confirmation state: booking confirmation not observed because the live proof has not been executed.
-- Restart / re-smoke evidence: not executed; rerun `/health`, `/admin/runtime/diagnostics`, and the sanctioned smoke helper after every Railway restart.
-- Rollback evidence: rollback not needed because no live attempt has been executed yet; replace this line with the real rollback result if a proof run requires recovery.
-- Single-service caveat: this Railway proof bundle reflects the current single-service deployment, so every restart must be followed by fresh `/health`, `/admin/runtime/diagnostics`, and smoke evidence.
+- Railway deployment / restart status: read-only inspection only; current Railway deployment reference `a374a8b7-fd73-4351-9841-ee740a427e05` on project `perceptive-hope`, service `speed-to-lead`, environment `production`; no deploy or restart was triggered in this task.
+- Tenant slug evidence: not selected because the helper-driven tenant preparation step was blocked before a priority tenant could be created or updated.
+- Form smoke evidence: `bash scripts/test-webhook.sh` was not executed; without a sanctioned tenant slug + form secret and working admin diagnostics, a live smoke would be misleading.
+- WhatsApp provider confirmation: not attempted because the live proof did not reach provider verification.
+- HubSpot provider confirmation: not attempted because the live proof did not reach provider verification.
+- Calendly provider confirmation: not attempted because the live proof did not reach provider verification.
+- Booking confirmation state: booking confirmation not observed because no live smoke or booking run occurred.
+- Restart / re-smoke evidence: not executed; no Railway restart or redeploy was triggered while the admin prerequisite was missing.
+- Rollback evidence: rollback not needed because no deploy, restart, or tenant mutation was performed in this task.
+- Single-service caveat: this Railway proof bundle reflects the current single-service deployment; once `ADMIN_API_KEY` is configured, every restart still needs fresh `/health`, `/admin/runtime/diagnostics`, and sanctioned smoke evidence.
 
 ## Next truthful step
 
-1. Satisfy the missing live prerequisite named above.
-2. Capture fresh `/health` and `/admin/runtime/diagnostics` snapshots.
-3. Run `bash scripts/test-webhook.sh` with a fresh request id for `replace-with-tenant-slug`.
-4. Confirm WhatsApp, HubSpot, and Calendly on the provider side.
-5. Update every file in `artifacts/railway-proof/latest/` and rerun `bash scripts/verify-s04-railway-proof-pack.sh`.
+1. Set a real `ADMIN_API_KEY` on the Railway `speed-to-lead` production service and redeploy or restart the service.
+2. Re-run `GET /admin/runtime/diagnostics` with `X-Admin-Key` and confirm the admin surface is available.
+3. Use `scripts/admin/manage-tenant.js` to create or update a packaged-wedge priority tenant, then apply `docs/internal/payloads/tenant-railway-proof-patch.json` through the sanctioned full-object update path.
+4. Run `bash scripts/test-webhook.sh` with a fresh request id, then capture provider-side WhatsApp, HubSpot, and Calendly confirmation.
+5. Capture post-booking diagnostics, restart/re-smoke evidence, rollback status, and rerun `bash scripts/verify-s04-railway-proof-pack.sh`.

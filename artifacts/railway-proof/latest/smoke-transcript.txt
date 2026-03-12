@@ -1,8 +1,9 @@
-# Railway sanctioned smoke transcript placeholder
+# Railway sanctioned smoke transcript
 
-command: bash scripts/test-webhook.sh --url https://replace-with-railway-app --tenant replace-with-tenant-slug --secret [REDACTED]
-execution status: not executed
-request id: replace-with-request-id
-x-tenant-slug=replace-with-tenant-slug
+command: bash scripts/test-webhook.sh --url https://speed-to-lead-production-354d.up.railway.app --tenant not-selected --secret [REDACTED]
+execution status: blocked before execution
+blocked reason: missing live prerequisite — GET /admin/runtime/diagnostics returned HTTP 500 {"error":"ADMIN_API_KEY not configured"}, so the sanctioned helper-driven tenant update path could not prepare a priority tenant or form secret for a truthful smoke.
+request id: not-issued
+x-tenant-slug=not-executed
 expected provider confirmations: WhatsApp, HubSpot, Calendly
-notes: capture the exact sanctioned helper output here after the live smoke runs; do not paste raw tenant JSON, admin keys, provider tokens, unredacted webhook payloads, or full phone numbers.
+notes: No request was sent in this task. The bundle stays blocked rather than faking a scripts/test-webhook.sh success without a prepared tenant, provider confirmations, or restart evidence.
