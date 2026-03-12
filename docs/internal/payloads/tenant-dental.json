@@ -1,0 +1,80 @@
+{
+  "slug": "coastal-dental",
+  "name": "Coastal Dental",
+  "config": {
+    "company": {
+      "name": "Coastal Dental",
+      "industry": "dental",
+      "timezone": "America/Santiago",
+      "owner_name": "Dra. Paula Soto",
+      "business_hours": {
+        "start": "09:00",
+        "end": "18:00",
+        "days": ["monday", "tuesday", "wednesday", "thursday", "friday"]
+      }
+    },
+    "agent": {
+      "name": "Sofía",
+      "language": "es"
+    },
+    "qualification": {
+      "max_questions": 4,
+      "inactivity_timeout_minutes": 15,
+      "abandonment_timeout_hours": 24
+    },
+    "booking": {
+      "provider": "calendly",
+      "calendly_api_key": "replace-with-calendly-api-key",
+      "calendly_event_type_uri": "https://api.calendly.com/event_types/replace-with-dental-event-type-id",
+      "slot_presentation": {
+        "timezone": "America/Santiago",
+        "max_slots": 5,
+        "lookahead_days": 7,
+        "preferred_times": ["09:00", "13:00", "17:00"]
+      },
+      "fallback_link": "https://calendly.com/coastal-dental/new-patient-consult",
+      "buffer_minutes": 15
+    },
+    "messaging": {
+      "whatsapp_provider": "meta",
+      "default_country_code": "56"
+    },
+    "crm": {
+      "provider": "hubspot",
+      "pipeline": "new-patient-intake"
+    },
+    "lead_sources": {
+      "landing_page": {
+        "enabled": true
+      }
+    },
+    "notifications": {
+      "hot_lead_alert": {
+        "enabled": true,
+        "recipients": [
+          {
+            "type": "whatsapp",
+            "phone": "replace-with-dental-ops-whatsapp"
+          }
+        ]
+      },
+      "daily_summary": {
+        "enabled": true,
+        "time": "18:30",
+        "recipients": [
+          {
+            "type": "email",
+            "address": "ops@coastal-dental.example"
+          }
+        ]
+      }
+    }
+  },
+  "secrets": {
+    "form_webhook_secret": "replace-with-dental-form-webhook-secret",
+    "whatsapp_api_key": "replace-with-meta-whatsapp-api-key",
+    "whatsapp_phone_number_id": "replace-with-dental-whatsapp-phone-number-id",
+    "hubspot_api_key": "replace-with-hubspot-private-app-token",
+    "meta_app_secret": "replace-with-dental-meta-app-secret"
+  }
+}

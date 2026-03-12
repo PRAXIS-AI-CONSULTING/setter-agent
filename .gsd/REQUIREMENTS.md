@@ -25,16 +25,6 @@ Guidelines:
 - Validation: mapped
 - Notes: Final proof must run in the assembled environment, not only through isolated tests.
 
-### R002 — Internal operators can onboard and support tenants without code edits
-- Class: admin/support
-- Status: active
-- Description: A technical operator must be able to create, update, deactivate, smoke-test, and troubleshoot a tenant through the admin API, checked-in templates, and runbooks.
-- Why it matters: M001 is explicitly internal-ops-first, so operability is part of the product.
-- Source: user
-- Primary owning slice: M001/S02
-- Supporting slices: M001/S01, M001/S04
-- Validation: mapped
-- Notes: S01 proved the health, diagnostics, and tenant-scoped smoke surfaces that S02 operators will rely on, but it did not yet prove tenant lifecycle execution end-to-end.
 
 ### R004 — The active commercial wedge is dental, med_spa, and real_estate
 - Class: differentiator
@@ -81,6 +71,17 @@ Guidelines:
 - Supporting slices: M001/S02, M001/S04
 - Validation: validated by M001/S01
 - Notes: Proven on 2026-03-11 by passing runtime contract tests and by live degraded-runtime checks against `/health` and `/admin/runtime/diagnostics`, which now surface redacted dependency reasons, worker state, legacy-route mode, and last-error metadata instead of false-green status.
+
+### R002 — Internal operators can onboard and support tenants without code edits
+- Class: admin/support
+- Status: validated
+- Description: A technical operator must be able to create, update, deactivate, smoke-test, and troubleshoot a tenant through the admin API, checked-in templates, and runbooks.
+- Why it matters: M001 is explicitly internal-ops-first, so operability is part of the product.
+- Source: user
+- Primary owning slice: M001/S02
+- Supporting slices: M001/S01, M001/S04
+- Validation: validated by M001/S02
+- Notes: Proven on 2026-03-11 by passing `npm test -- --runInBand --runTestsByPath tests/operational-onboarding-support-pack.test.js` plus `bash scripts/verify-s01-runtime-truth.sh`, with the checked-in tenant helper, payload pack, smoke helper, `/health`, `/admin/runtime/diagnostics`, and operator docs freezing the create/update/deactivate/support contract without code edits.
 
 ## Deferred
 
@@ -179,7 +180,7 @@ Guidelines:
 | ID | Class | Status | Primary owner | Supporting | Proof |
 |---|---|---|---|---|---|
 | R001 | primary-user-loop | active | M001/S04 | M001/S01, M001/S02, M001/S03 | mapped |
-| R002 | admin/support | active | M001/S02 | M001/S01, M001/S04 | mapped |
+| R002 | admin/support | validated | M001/S02 | M001/S01, M001/S04 | validated |
 | R003 | launchability | validated | M001/S01 | M001/S04 | validated |
 | R004 | differentiator | active | M001/S03 | M001/S02, M001/S04 | mapped |
 | R005 | failure-visibility | validated | M001/S01 | M001/S02, M001/S04 | validated |
@@ -195,7 +196,7 @@ Guidelines:
 
 ## Coverage Summary
 
-- Active requirements: 4
-- Mapped to slices: 4
-- Validated: 2
+- Active requirements: 3
+- Mapped to slices: 3
+- Validated: 3
 - Unmapped active requirements: 0

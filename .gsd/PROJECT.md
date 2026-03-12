@@ -10,9 +10,19 @@ A technical operator can onboard a tenant and run a production-safe appointment-
 
 ## Current State
 
-S01 is now complete. The repo's Railway-first deploy contract, shared env template, runtime health/diagnostics surfaces, and sanctioned tenant-scoped smoke helper all match the real single-service runtime and are covered by executable verification. `GET /health`, `GET /admin/runtime/diagnostics`, `tests/runtime-health-diagnostics.test.js`, `tests/runtime-ingress-contract.test.js`, and `bash scripts/verify-s01-runtime-truth.sh` are now the authoritative truth surfaces for local and CI re-checks.
+S01 and S02 are now complete. The repo's Railway-first deploy contract, shared env template, runtime health/diagnostics surfaces, tenant-scoped smoke helper, safe tenant admin helper, canonical onboarding payload starters, and internal operator docs now line up with the real single-service runtime and are covered by executable verification. Requirement R002 is now validated; the remaining milestone risk is packaging and proving the active wedge honestly in S03, then assembling the real Railway production proof in S04.
 
-What remains missing is milestone-level completeness: S02 still has to package tenant onboarding/update/deactivate and support runbooks, S03 still has to make the active wedge and support-tier language explicit, and S04 still has to prove the assembled golden path on a real Railway environment with live tenant credentials.
+The authoritative re-check surfaces are now:
+- `GET /health`
+- `GET /admin/runtime/diagnostics`
+- `bash scripts/test-webhook.sh`
+- `node scripts/admin/manage-tenant.js --help`
+- `tests/runtime-health-diagnostics.test.js`
+- `tests/runtime-ingress-contract.test.js`
+- `tests/operational-onboarding-support-pack.test.js`
+- `bash scripts/verify-s01-runtime-truth.sh`
+
+What remains missing is milestone-level completeness: S03 still has to make the active wedge and support-tier language explicit across the rest of the product surface, and S04 still has to prove the assembled golden path on a real Railway environment with live tenant credentials.
 
 ## Architecture / Key Patterns
 

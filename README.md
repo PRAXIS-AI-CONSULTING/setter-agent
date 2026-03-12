@@ -97,6 +97,23 @@ Notes:
 - `--secret` is the tenant's configured form webhook secret, not a shared Railway env var.
 - Use `bash scripts/test-webhook.sh --dry-run --tenant <slug>` to inspect the exact request without sending traffic.
 
+## Internal Operator Pack
+
+Use the checked-in operator pack when onboarding or supporting a tenant on the sanctioned internal path:
+
+- Checklist: [`docs/internal-onboarding-checklist.md`](docs/internal-onboarding-checklist.md)
+- Lifecycle runbook: [`docs/internal-ops-runbook.md`](docs/internal-ops-runbook.md)
+- Troubleshooting matrix: [`docs/internal-troubleshooting-matrix.md`](docs/internal-troubleshooting-matrix.md)
+- Safe admin helper: [`scripts/admin/manage-tenant.js`](scripts/admin/manage-tenant.js)
+- Payload starters:
+  - [`docs/internal/payloads/tenant-golden-path.json`](docs/internal/payloads/tenant-golden-path.json)
+  - [`docs/internal/payloads/tenant-dental.json`](docs/internal/payloads/tenant-dental.json)
+  - [`docs/internal/payloads/tenant-med_spa.json`](docs/internal/payloads/tenant-med_spa.json)
+  - [`docs/internal/payloads/tenant-real_estate.json`](docs/internal/payloads/tenant-real_estate.json)
+
+This pack is intentionally narrow: Meta + HubSpot + Calendly for `dental`, `med_spa`, and `real_estate`.
+Use the helper for tenant create/update/deactivate flows so support handoffs stay redacted and updates stay full-object safe.
+
 ## Admin API
 
 All admin endpoints require `X-Admin-Key: <ADMIN_API_KEY>`.
